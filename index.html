@@ -13,9 +13,31 @@
       <h1>Test de vocabulaire<br>allemand → français</h1>
       <label for="base-select">Base à réviser :</label>
       <select id="base-select"></select>
-      <p id="word-count-info"></p>
-      <p>10 mots tirés au hasard, 4 réponses possibles par mot.</p>
+
+      <label for="dir-select">Sens du test :</label>
+      <select id="dir-select">
+        <option value="de-fr">Allemand → Français</option>
+        <option value="fr-de">Français → Allemand</option>
+      </select>
+
+      <label for="fam-select">Famille grammaticale :</label>
+      <select id="fam-select"></select>
+
+      <label for="cat-select">Catégorie :</label>
+      <select id="cat-select"></select>
+
+      <label for="status-select">Type de mots :</label>
+      <select id="status-select">
+        <option value="all">Tous les mots</option>
+        <option value="neu">neu (0–2 ✓)</option>
+        <option value="wiederholen">wiederholen (3–4 ✓)</option>
+        <option value="gelernt">gelernt (5+ ✓)</option>
+      </select>
+
+      <p id="pool-info"></p>
+      <p id="stats-info"></p>
       <button id="btn-start" class="primary">Commencer le test</button>
+      <button id="btn-reset">↺ Remettre les compteurs à 0</button>
     </section>
 
     <section id="screen-quiz" class="screen hidden">
@@ -34,12 +56,14 @@
       <h1>Résultat</h1>
       <p id="final-score"></p>
       <p id="final-comment"></p>
+      <p id="final-progress"></p>
       <h3 id="review-title" class="hidden">Mots à revoir :</h3>
       <ul id="review-list"></ul>
       <button id="btn-restart" class="primary">Recommencer</button>
     </section>
 
   </main>
+  <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
