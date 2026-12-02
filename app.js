@@ -155,12 +155,12 @@ function buildOptions(word) {
   );
   for (const w of sameFam) {
     if (opts.length >= CHOICES_PER_QUESTION - 1) break;
-    if (!opts.some((o) => o.de === w.de)) opts.push(w);
+    if (!opts.some((o) => o.de === w.de) && !opts.some((o) => optionLabel(o) === optionLabel(w))) opts.push(w);
   }
   if (opts.length < CHOICES_PER_QUESTION - 1) {
     for (const w of shuffle(selectedBase.words)) {
       if (opts.length >= CHOICES_PER_QUESTION - 1) break;
-      if (w.de !== word.de && !opts.some((o) => o.de === w.de) && optionLabel(w) !== correctVal) {
+      if (w.de !== word.de && !opts.some((o) => o.de === w.de) && optionLabel(w) !== correctVal && !opts.some((o) => optionLabel(o) === optionLabel(w))) {
         opts.push(w);
       }
     }

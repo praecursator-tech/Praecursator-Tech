@@ -376,7 +376,7 @@
     "der Kuchen|le gâteau|s",
     "der Kugelschreiber|le stylo à bille|s",
     "der Kühlschrank|le réfrigérateur|s",
-    "kulturel|culturel|a",
+    "kulturell|culturel|a",
     "sich kümmern|s'occuper de|v",
     "der Kunde|le client|s",
     "der Kurs|le cours|s",
