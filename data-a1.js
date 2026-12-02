@@ -283,7 +283,7 @@
     "das Glück|la chance ; le bonheur|s",
     "glücklich|heureux|a",
     "der Glückwunsch|les félicitations|s",
-    "Grad (Celsius)|le degré (Celsius)|s",
+    "der Grad (Celsius)|le degré (Celsius)|s",
     "gratulieren|féliciter|v",
     "grillen|griller (au barbecue)|v",
     "groß|grand|a",

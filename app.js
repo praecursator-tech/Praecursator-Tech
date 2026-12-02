@@ -249,6 +249,9 @@ function refreshCatSelect() {
       .map((w) => w.cat)
       .filter(Boolean)
   )];
+  const useful = cats.length > 1;
+  $("cat-select").classList.toggle("hidden", !useful);
+  $("cat-label").classList.toggle("hidden", !useful);
   populateSelect($("cat-select"), [["all", "Toutes les catégories"]].concat(cats.map((c) => [c, c])));
 }
 
