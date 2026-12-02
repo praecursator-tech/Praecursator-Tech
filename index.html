@@ -20,6 +20,14 @@
         <option value="fr-de">Français → Allemand</option>
       </select>
 
+      <label for="length-select">Nombre de mots :</label>
+      <select id="length-select">
+        <option value="5">5 mots</option>
+        <option value="10" selected>10 mots</option>
+        <option value="15">15 mots</option>
+        <option value="20">20 mots</option>
+      </select>
+
       <label for="fam-select">Famille grammaticale :</label>
       <select id="fam-select"></select>
 
@@ -56,6 +64,7 @@
 
       <p id="feedback"></p>
       <button id="btn-next" class="hidden">Question suivante →</button>
+      <button id="btn-stop">⏹ Arrêter le test</button>
     </section>
 
     <section id="screen-result" class="screen hidden">

@@ -22,6 +22,7 @@ let score = 0;
 let sticksGained = 0;
 let mistakes = [];
 let locked = false;
+let quizStopped = false;
 
 const $ = (id) => document.getElementById(id);
 
@@ -79,6 +80,7 @@ function initBaseSelect() {
   $("btn-start").addEventListener("click", startTest);
   $("btn-restart").addEventListener("click", startTest);
   $("btn-next").addEventListener("click", next);
+  $("btn-stop").addEventListener("click", stopTest);
   $("btn-reset").addEventListener("click", resetStats);
   $("btn-menu").addEventListener("click", goMenu);
   initCloudUi();
@@ -291,7 +293,8 @@ function buildOptions(word) {
 
 function startTest() {
   reverse = $("dir-select").value === "fr-de";
-  const pool = shuffle(currentPool()).slice(0, QUESTIONS_PER_TEST);
+  const wanted = parseInt($("length-select").value, 10) || QUESTIONS_PER_TEST;
+  const pool = shuffle(currentPool()).slice(0, wanted);
   if (pool.length === 0) {
     alert("Aucun mot ne correspond à ces filtres.");
     return;
@@ -301,8 +304,15 @@ function startTest() {
   score = 0;
   sticksGained = 0;
   mistakes = [];
+  quizStopped = false;
   showScreen("screen-quiz");
   showQuestion();
+}
+
+function stopTest() {
+  if (!confirm(`Arrêter le test ? Les bâtons déjà gagnés (${sticksGained}) sont sauvegardés.`)) return;
+  quizStopped = true;
+  showResult();
 }
 
 function showScreen(name) {
@@ -386,16 +396,22 @@ function next() {
 
 function showResult() {
   showScreen("screen-result");
-  const pct = Math.round((score / quiz.length) * 100);
-  $("final-score").textContent = `${score} / ${quiz.length} (${pct} %)`;
-  $("final-progress").textContent = `Bâtons cochés pendant ce test : ${sticksGained}.`;
+  if (quizStopped) {
+    $("final-score").textContent = `Score : ${score} / ${currentIndex + 1}`;
+    $("final-progress").textContent = `Test arrêté — bâtons cochés sauvegardés : ${sticksGained}.`;
+    $("final-comment").textContent = "Progression sauvegardée ✔";
+  } else {
+    const pct = Math.round((score / quiz.length) * 100);
+    $("final-score").textContent = `${score} / ${quiz.length} (${pct} %)`;
+    $("final-progress").textContent = `Bâtons cochés pendant ce test : ${sticksGained}.`;
 
-  let comment;
-  if (pct === 100) comment = "Parfait !";
-  else if (pct >= 70) comment = "Très bien !";
-  else if (pct >= 40) comment = "Pas mal, continue.";
-  else comment = "Il faut réviser un peu.";
-  $("final-comment").textContent = comment;
+    let comment;
+    if (pct === 100) comment = "Parfait !";
+    else if (pct >= 70) comment = "Très bien !";
+    else if (pct >= 40) comment = "Pas mal, continue.";
+    else comment = "Il faut réviser un peu.";
+    $("final-comment").textContent = comment;
+  }
 
   const reviewList = $("review-list");
   const reviewTitle = $("review-title");
