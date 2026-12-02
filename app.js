@@ -10,7 +10,9 @@ const FAM_LABELS = {
   verb: "Verbes",
   adj: "Adjectifs",
   adv: "Adverbes",
-  expr: "Expressions"
+  expr: "Expressions",
+  pron: "Pronoms",
+  prep: "Prépositions"
 };
 
 let stats = loadStats();
@@ -329,6 +331,7 @@ function showQuestion() {
   $("question-word").textContent = questionText(item.word);
   $("feedback").textContent = "";
   $("feedback").className = "";
+  $("example").classList.add("hidden");
   $("btn-next").classList.add("hidden");
 
   const container = $("answers");
@@ -370,6 +373,7 @@ function answer(btn, option) {
   }
 
   $("score-live").textContent = `Score : ${score}`;
+  showExample(item.word);
 
   if (currentIndex < quiz.length - 1) {
     $("btn-next").textContent = "Question suivante →";
@@ -378,6 +382,19 @@ function answer(btn, option) {
     $("btn-next").textContent = "Voir le résultat →";
     $("btn-next").classList.remove("hidden");
   }
+}
+
+function showExample(word) {
+  const map = (typeof BEISPIELE !== "undefined" && BEISPIELE[selectedBase.id]) || {};
+  const b = map[word.de];
+  const el2 = $("example");
+  if (!b) {
+    el2.textContent = "";
+    el2.classList.add("hidden");
+    return;
+  }
+  el2.textContent = `Beispiel : « ${b.bs} » — ${b.fr}`;
+  el2.classList.remove("hidden");
 }
 
 function goMenu() {

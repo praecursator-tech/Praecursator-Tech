@@ -82,6 +82,15 @@ button:disabled { cursor: default; }
 #feedback.good { color: #38a169; }
 #feedback.bad  { color: #e53e3e; }
 
+#example {
+  font-style: italic;
+  font-size: 0.9rem;
+  color: #666;
+  background: #f8f8fc;
+  border-radius: 8px;
+  padding: 0.5rem;
+}
+
 .hidden { display: none; }
 
 #review-list {
