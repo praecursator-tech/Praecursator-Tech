@@ -526,7 +526,7 @@
     "sich schneiden|se couper|v",
     "schneien|neiger|v",
     "die Schokolade|le chocolat|s",
-    "an sein / aus sein|être allumé / être éteint|e",
+    "an sein / aus sein|être allumé / être éteint (lampe, appareil)|e",
     "der Service|le service|s",
     "sich setzen|s'asseoir|v",
     "singen|chanter|v",
