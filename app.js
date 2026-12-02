@@ -76,6 +76,7 @@ function initBaseSelect() {
   $("btn-restart").addEventListener("click", startTest);
   $("btn-next").addEventListener("click", next);
   $("btn-reset").addEventListener("click", resetStats);
+  $("btn-menu").addEventListener("click", goMenu);
   selectedBase = BASES[0];
   refreshFilters();
 }
@@ -246,6 +247,11 @@ function answer(btn, option) {
     $("btn-next").textContent = "Voir le résultat →";
     $("btn-next").classList.remove("hidden");
   }
+}
+
+function goMenu() {
+  showScreen("screen-start");
+  refreshFilters();
 }
 
 function next() {
