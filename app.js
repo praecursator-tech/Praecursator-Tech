@@ -82,6 +82,31 @@ function buildAllBase() {
   ALL_BASE.words = words;
 }
 
+function migrateStats() {
+  const trav = stats.travail;
+  if (!trav) return;
+  let changed = false;
+  for (const b of BASES) {
+    if (b.id === "travail") continue;
+    for (const w of b.words) {
+      const v = trav[w.de];
+      if (typeof v === "number" && v > ((stats[b.id] && stats[b.id][w.de]) || 0)) {
+        stats[b.id] = stats[b.id] || {};
+        stats[b.id][w.de] = v;
+        changed = true;
+      }
+    }
+  }
+  const travailBase = BASES.find((b) => b.id === "travail");
+  for (const k of Object.keys(trav)) {
+    if (!travailBase.words.some((w) => w.de === k)) {
+      delete trav[k];
+      changed = true;
+    }
+  }
+  if (changed) saveStats();
+}
+
 function homeBaseId(word) {
   return word._base || selectedBase.id;
 }
@@ -89,8 +114,9 @@ function homeBaseId(word) {
 function initBaseSelect() {
   const select = $("base-select");
   buildAllBase();
-  populateSelect(select, BASES.map((b) => [b.id, `${b.name} (${b.words.length} mots)`])
-    .concat([["all", `Toutes les bases (${ALL_BASE.words.length} mots)`]]));
+  migrateStats();
+  populateSelect(select, [["all", `Toutes les bases (${ALL_BASE.words.length} mots)`]]
+    .concat(BASES.map((b) => [b.id, `${b.name} (${b.words.length} mots)`])));
   select.addEventListener("change", () => {
     selectedBase = select.value === "all" ? ALL_BASE : BASES.find((b) => b.id === select.value);
     refreshFilters();
@@ -109,7 +135,7 @@ function initBaseSelect() {
   $("btn-reset").addEventListener("click", resetStats);
   $("btn-menu").addEventListener("click", goMenu);
   initCloudUi();
-  selectedBase = BASES[0];
+  selectedBase = select.value === "all" ? ALL_BASE : BASES.find((b) => b.id === select.value);
   refreshFilters();
 }
 
