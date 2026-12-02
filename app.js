@@ -1,166 +1,291 @@
-const BASES = [
-  {
-    id: "essentiels",
-    name: "Essentiels du quotidien",
-    words: [
-      { de: "der Apfel", fr: "la pomme" },
-      { de: "das Haus", fr: "la maison" },
-      { de: "das Buch", fr: "le livre" },
-      { de: "die Katze", fr: "le chat" },
-      { de: "der Hund", fr: "le chien" },
-      { de: "das Wasser", fr: "l'eau" },
-      { de: "die Sonne", fr: "le soleil" },
-      { de: "der Tisch", fr: "la table" },
-      { de: "das Auto", fr: "la voiture" },
-      { de: "die Schule", fr: "l'école" },
-      { de: "der Freund", fr: "l'ami" },
-      { de: "die Stadt", fr: "la ville" },
-      { de: "das Brot", fr: "le pain" },
-      { de: "die Milch", fr: "le lait" },
-      { de: "der Baum", fr: "l'arbre" },
-      { de: "das Fenster", fr: "la fenêtre" },
-      { de: "die Tür", fr: "la porte" },
-      { de: "der Stuhl", fr: "la chaise" },
-      { de: "das Kind", fr: "l'enfant" },
-      { de: "die Frau", fr: "la femme" },
-      { de: "der Mann", fr: "l'homme" },
-      { de: "das Essen", fr: "la nourriture" },
-      { de: "die Arbeit", fr: "le travail" },
-      { de: "der Regen", fr: "la pluie" },
-      { de: "die Nacht", fr: "la nuit" },
-      { de: "der Morgen", fr: "le matin" },
-      { de: "das Meer", fr: "la mer" },
-      { de: "die Blume", fr: "la fleur" },
-      { de: "der Vogel", fr: "l'oiseau" },
-      { de: "das Pferd", fr: "le cheval" },
-      { de: "die Uhr", fr: "l'horloge" },
-      { de: "das Geld", fr: "l'argent" },
-      { de: "der Weg", fr: "le chemin" },
-      { de: "die Frage", fr: "la question" },
-      { de: "die Antwort", fr: "la réponse" },
-      { de: "das Zimmer", fr: "la chambre" },
-      { de: "der Schlüssel", fr: "la clé" },
-      { de: "die Brille", fr: "les lunettes" },
-      { de: "das Hemd", fr: "la chemise" },
-      { de: "der Schuh", fr: "la chaussure" }
-    ]
-  },
-  {
-    id: "travail",
-    name: "Ma liste de travail",
-    words: [
-      { de: "das Erdbeben", fr: "le séisme", status: "gelernt" },
-      { de: "der Rollstuhl", fr: "le fauteuil roulant", status: "gelernt" },
-      { de: "der Aufzug / der Fahrstuhl", fr: "l'ascenseur", status: "gelernt" },
-      { de: "der Anzug", fr: "le costume", status: "wiederholen" },
-      { de: "die Behinderung", fr: "le handicap", status: "gelernt" },
-      { de: "die Zivilgesellschaft", fr: "la société civile", status: "gelernt" },
-      { de: "der Beton", fr: "le béton", status: "gelernt" },
-      { de: "der Führerschein", fr: "le permis de conduire", status: "wiederholen" },
-      { de: "die Krankenkasse", fr: "la caisse d'assurance maladie", status: "wiederholen" },
-      { de: "das Krankenhaus", fr: "l'hôpital", status: "wiederholen" },
-      { de: "das Vorstellungsgespräch", fr: "l'entretien d'embauche", status: "wiederholen" },
-      { de: "die Gehaltsabrechnung", fr: "le bulletin de salaire", status: "wiederholen" },
-      { de: "das Rezept", fr: "l'ordonnance", status: "wiederholen" },
-      { de: "der bezahlte Urlaub", fr: "les congés payés", status: "wiederholen" },
-      { de: "die Miete", fr: "le loyer", status: "gelernt" },
-      { de: "die Wohnsitzanmeldung", fr: "l'enregistrement de résidence", status: "gelernt" },
-      { de: "die Anmeldebestätigung", fr: "la confirmation d'inscription", status: "gelernt" },
-      { de: "die Verwaltung", fr: "l'administration", status: "wiederholen" },
-      { de: "der Ausweis", fr: "la pièce d'identité", status: "gelernt" },
-      { de: "der Mietvertrag", fr: "le contrat de location", status: "gelernt" },
-      { de: "das ausgefüllte Formular", fr: "le formulaire rempli", status: "gelernt" },
-      { de: "die Unterschrift", fr: "la signature", status: "gelernt" },
-      { de: "der Bürgermeister", fr: "le maire", status: "gelernt" },
-      { de: "das Amt / das Bürgeramt", fr: "le bureau administratif", status: "wiederholen" },
-      { de: "der Vermieter", fr: "le bailleur", status: "wiederholen" },
-      { de: "der Mieter", fr: "le locataire", status: "wiederholen" },
-      { de: "die Beziehung", fr: "la relation (couple)", status: "gelernt" },
-      { de: "der Vorschlag", fr: "la proposition", status: "neu" },
-      { de: "die Lust", fr: "l'envie", status: "neu" },
-      { de: "die Bewegung", fr: "le mouvement", status: "neu" },
-      { de: "der Zustand", fr: "l'état", status: "neu" },
-      { de: "die Vergangenheit", fr: "le passé", status: "neu" },
-      { de: "das Ziel", fr: "le but", status: "wiederholen" },
-      { de: "die Klausur", fr: "l'examen écrit (université)", status: "neu" },
-      { de: "der Unterschied", fr: "la différence", status: "neu" },
-      { de: "die Empfehlung", fr: "la recommandation", status: "neu" },
-      { de: "die Freude", fr: "la joie", status: "neu" },
-      { de: "die Voraussetzung", fr: "la condition préalable", status: "neu" },
-      { de: "die Beschäftigung", fr: "l'occupation, l'activité", status: "neu" },
-      { de: "die Fähigkeit", fr: "la capacité", status: "neu" },
-      { de: "die Beobachtung", fr: "l'observation", status: "neu" },
-      { de: "die Fantasie", fr: "l'imagination", status: "neu" },
-      { de: "die Weinherstellung", fr: "la vinification", status: "neu" },
-      { de: "die Wissensdatenbank", fr: "la base de connaissances", status: "neu" },
-      { de: "die Möbel (Pl.)", fr: "les meubles", status: "neu" },
-      { de: "der Kurs", fr: "le cours", status: "neu" },
-      { de: "der Bekannte / die Bekannten", fr: "la connaissance (personne)", status: "neu" },
-      { de: "die Sprachoption", fr: "le mode vocal", status: "neu" },
-      { de: "der Satz", fr: "la phrase", status: "neu" },
-      { de: "die Sache", fr: "la chose", status: "neu" },
-      { de: "die Bibliothek", fr: "la bibliothèque", status: "neu" },
-      { de: "die Buchhandlung / der Buchladen", fr: "la librairie", status: "neu" },
-      { de: "die Leihfrist", fr: "le délai de prêt", status: "neu" },
-      { de: "der Lesesaal", fr: "la salle de lecture", status: "neu" },
-      { de: "die Gefühle", fr: "les sentiments", status: "neu" },
-      { de: "die Anmerkung", fr: "la remarque", status: "neu" },
-      { de: "die Überschrift", fr: "le titre", status: "neu" },
-      { de: "der Kern", fr: "le noyau", status: "neu" },
-      { de: "die Kernbegriffe", fr: "les concepts clés", status: "neu" },
-      { de: "das Verfahren", fr: "le procédé, la méthode", status: "neu" },
-      { de: "die Versöhnung", fr: "la réconciliation", status: "neu" },
-      { de: "die Partnerin", fr: "la compagne", status: "neu" },
-      { de: "der Partner", fr: "le compagnon", status: "neu" },
-      { de: "die Endung", fr: "la terminaison", status: "neu" },
-      { de: "die Konjugation", fr: "la conjugaison", status: "neu" },
-      { de: "das Modalverb", fr: "le verbe modal", status: "neu" },
-      { de: "die Zeichnung", fr: "le dessin", status: "wiederholen" },
-      { de: "das Blatt (bei Zeichnungen)", fr: "la feuille", status: "neu" },
-      { de: "der Strich", fr: "le trait", status: "neu" },
-      { de: "die Strichführung", fr: "la conduite du trait", status: "neu" },
-      { de: "die Manier", fr: "la manière, le maniérisme", status: "neu" },
-      { de: "das Märchen", fr: "le conte de fées", status: "neu" },
-      { de: "der Zauberer", fr: "le magicien", status: "neu" },
-      { de: "der öffentliche Raum", fr: "l'espace public", status: "neu" },
-      { de: "der Entwurf", fr: "le projet, l'esquisse", status: "neu" },
-      { de: "die Entschleunigung", fr: "la décélération, le ralentissement", status: "neu" },
-      { de: "die Regenwand", fr: "le mur de pluie", status: "neu" },
-      { de: "der Tropfen", fr: "la goutte", status: "neu" },
-      { de: "die Platte / das Brett", fr: "la planche, la plaque", status: "neu" },
-      { de: "die Maserung", fr: "le grain du bois", status: "neu" },
-      { de: "der Rahmen", fr: "le cadre", status: "neu" },
-      { de: "die Teilnahmslosigkeit", fr: "l'indifférence, l'apathie", status: "neu" },
-      { de: "das Wachs", fr: "la cire", status: "neu" },
-      { de: "die Vielfalt", fr: "la diversité", status: "wiederholen" },
-      { de: "die Gleichheit", fr: "l'égalité", status: "neu" },
-      { de: "die Zartheit", fr: "la délicatesse", status: "neu" },
-      { de: "die Geschlechter", fr: "les sexes, les genres", status: "neu" },
-      { de: "der Kies", fr: "le gravier", status: "neu" },
-      { de: "die Bildfläche", fr: "la surface de l'image", status: "neu" },
-      { de: "der Bezug / die Bezüge", fr: "le rapport, la référence", status: "neu" },
-      { de: "das Eigene", fr: "ce qui est propre", status: "neu" },
-      { de: "der Zusammenhang", fr: "le contexte, la cohérence", status: "neu" },
-      { de: "die Eigenschaft", fr: "la propriété", status: "neu" },
-      { de: "das Ergebnis", fr: "le résultat", status: "neu" },
-      { de: "der Betrachtende", fr: "celui qui regarde", status: "neu" },
-      { de: "die Verfallbarkeit", fr: "la dégradabilité", status: "neu" },
-      { de: "die Verfügbarkeit", fr: "la disponibilité", status: "neu" },
-      { de: "die Feinheit", fr: "la subtilité", status: "neu" },
-      { de: "die Wahrnehmung", fr: "la perception", status: "neu" },
-      { de: "die Schwelle", fr: "le seuil", status: "neu" },
-      { de: "die Anlage", fr: "la disposition, l'installation", status: "neu" },
-      { de: "die Denkart", fr: "la manière de penser", status: "neu" },
-      { de: "die Stufe", fr: "l'étape", status: "neu" },
-      { de: "die Mindestanforderung", fr: "l'exigence minimale", status: "neu" },
-      { de: "die Gestaltung", fr: "la composition", status: "neu" },
-      { de: "die Stringenz", fr: "la rigueur logique", status: "neu" },
-      { de: "die Bildbausteine", fr: "les éléments constitutifs de l'image", status: "neu" },
-      { de: "die Übergänge", fr: "les transitions", status: "neu" },
-      { de: "der Anstrich", fr: "la couche de peinture", status: "neu" },
-      { de: "die Erwartung", fr: "l'attente", status: "neu" },
-      { de: "die Grundlagen", fr: "les fondements", status: "neu" },
-      { de: "die Verarbeitung", fr: "le traitement, la finition", status: "neu" },
+const QUESTIONS_PER_TEST = 10;
+const CHOICES_PER_QUESTION = 4;
+const STORAGE_KEY = "vokabel_stats_v1";
+const FAM_LABELS = {
+  subst: "Substantifs",
+  verb: "Verbes",
+  adj: "Adjectifs",
+  adv: "Adverbes",
+  expr: "Expressions"
+};
+
+let stats = loadStats();
+let selectedBase = null;
+let reverse = false;
+let quiz = [];
+let currentIndex = 0;
+let score = 0;
+let sticksGained = 0;
+let mistakes = [];
+let locked = false;
+
+const $ = (id) => document.getElementById(id);
+
+function loadStats() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch (e) { return {}; }
+}
+
+function saveStats() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch (e) {}
+}
+
+function sticksOf(word) {
+  return (stats[selectedBase.id] && stats[selectedBase.id][word.de]) || 0;
+}
+
+function statusOf(n) {
+  return n >= 5 ? "gelernt" : n >= 3 ? "wiederholen" : "neu";
+}
+
+function shuffle(array) {
+  const copy = array.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function populateSelect(select, entries) {
+  select.innerHTML = "";
+  entries.forEach(([value, label]) => {
+    const opt = document.createElement("option");
+    opt.value = value;
+    opt.textContent = label;
+    select.appendChild(opt);
+  });
+  select.value = entries[0][0];
+}
+
+function initBaseSelect() {
+  const select = $("base-select");
+  populateSelect(select, BASES.map((b) => [b.id, `${b.name} (${b.words.length} mots)`]));
+  select.addEventListener("change", () => {
+    selectedBase = BASES.find((b) => b.id === select.value);
+    refreshFilters();
+  });
+  $("dir-select").addEventListener("change", refreshPoolInfo);
+  $("fam-select").addEventListener("change", () => {
+    refreshCatSelect();
+    refreshPoolInfo();
+  });
+  $("cat-select").addEventListener("change", refreshPoolInfo);
+  $("status-select").addEventListener("change", refreshPoolInfo);
+  $("btn-start").addEventListener("click", startTest);
+  $("btn-restart").addEventListener("click", startTest);
+  $("btn-next").addEventListener("click", next);
+  $("btn-reset").addEventListener("click", resetStats);
+  selectedBase = BASES[0];
+  refreshFilters();
+}
+
+function refreshFilters() {
+  const fams = [...new Set(selectedBase.words.map((w) => w.fam).filter(Boolean))];
+  populateSelect(
+    $("fam-select"),
+    [["all", "Toutes les familles"]].concat(
+      fams.map((f) => [f, `${FAM_LABELS[f] || f} (${selectedBase.words.filter((w) => w.fam === f).length})`])
+    )
+  );
+  refreshCatSelect();
+  refreshPoolInfo();
+}
+
+function refreshCatSelect() {
+  const fam = $("fam-select").value;
+  const cats = [...new Set(
+    selectedBase.words
+      .filter((w) => fam === "all" || w.fam === fam)
+      .map((w) => w.cat)
+      .filter(Boolean)
+  )];
+  populateSelect($("cat-select"), [["all", "Toutes les catégories"]].concat(cats.map((c) => [c, c])));
+}
+
+function currentPool() {
+  const fam = $("fam-select").value;
+  const cat = $("cat-select").value;
+  const st = $("status-select").value;
+  return selectedBase.words.filter((w) =>
+    (fam === "all" || w.fam === fam) &&
+    (cat === "all" || w.cat === cat) &&
+    (st === "all" || statusOf(sticksOf(w)) === st)
+  );
+}
+
+function refreshPoolInfo() {
+  const n = currentPool().length;
+  $("pool-info").textContent = `${n} mot${n > 1 ? "s" : ""} dans le tirage.`;
+  const c = { neu: 0, wiederholen: 0, gelernt: 0 };
+  selectedBase.words.forEach((w) => c[statusOf(sticksOf(w))]++);
+  $("stats-info").textContent = `Compteurs — neu : ${c.neu} · wiederholen : ${c.wiederholen} · gelernt : ${c.gelernt}`;
+}
+
+function resetStats() {
+  if (confirm("Remettre tous les compteurs d'apprentissage à zéro ?")) {
+    stats = {};
+    saveStats();
+    refreshPoolInfo();
+  }
+}
+
+function questionText(word) {
+  return reverse ? word.fr : word.de;
+}
+
+function optionLabel(word) {
+  return reverse ? word.de : word.fr;
+}
+
+function buildOptions(word) {
+  const correctVal = optionLabel(word);
+  const opts = [];
+  const ffWords = shuffle(
+    (word.ff || [])
+      .map((k) => selectedBase.words.find((w) => w.de === k))
+      .filter((w) => w && optionLabel(w) !== correctVal)
+  );
+  if (ffWords.length) opts.push(ffWords[0]);
+  const sameFam = shuffle(
+    selectedBase.words.filter(
+      (w) => w.fam === word.fam && w.de !== word.de && optionLabel(w) !== correctVal
+    )
+  );
+  for (const w of sameFam) {
+    if (opts.length >= CHOICES_PER_QUESTION - 1) break;
+    if (!opts.some((o) => o.de === w.de)) opts.push(w);
+  }
+  if (opts.length < CHOICES_PER_QUESTION - 1) {
+    for (const w of shuffle(selectedBase.words)) {
+      if (opts.length >= CHOICES_PER_QUESTION - 1) break;
+      if (w.de !== word.de && !opts.some((o) => o.de === w.de) && optionLabel(w) !== correctVal) {
+        opts.push(w);
+      }
+    }
+  }
+  return shuffle([word, ...opts]);
+}
+
+function startTest() {
+  reverse = $("dir-select").value === "fr-de";
+  const pool = shuffle(currentPool()).slice(0, QUESTIONS_PER_TEST);
+  if (pool.length === 0) {
+    alert("Aucun mot ne correspond à ces filtres.");
+    return;
+  }
+  quiz = pool.map((word) => ({ word, options: buildOptions(word) }));
+  currentIndex = 0;
+  score = 0;
+  sticksGained = 0;
+  mistakes = [];
+  showScreen("screen-quiz");
+  showQuestion();
+}
+
+function showScreen(name) {
+  ["screen-start", "screen-quiz", "screen-result"].forEach((id) => {
+    $(id).classList.toggle("hidden", id !== name);
+  });
+}
+
+function showQuestion() {
+  locked = false;
+  const item = quiz[currentIndex];
+  $("progress").textContent = `Question ${currentIndex + 1} / ${quiz.length}`;
+  $("score-live").textContent = `Score : ${score}`;
+  $("question-word").textContent = questionText(item.word);
+  $("feedback").textContent = "";
+  $("feedback").className = "";
+  $("btn-next").classList.add("hidden");
+
+  const container = $("answers");
+  container.innerHTML = "";
+  item.options.forEach((option) => {
+    const btn = document.createElement("button");
+    btn.textContent = optionLabel(option);
+    btn.dataset.val = optionLabel(option);
+    btn.addEventListener("click", () => answer(btn, option));
+    container.appendChild(btn);
+  });
+}
+
+function answer(btn, option) {
+  if (locked) return;
+  locked = true;
+
+  const item = quiz[currentIndex];
+  const buttons = Array.from($("answers").children);
+  buttons.forEach((b) => (b.disabled = true));
+
+  const correctVal = optionLabel(item.word);
+  if (option === item.word) {
+    score++;
+    sticksGained++;
+    stats[selectedBase.id] = stats[selectedBase.id] || {};
+    stats[selectedBase.id][item.word.de] = (stats[selectedBase.id][item.word.de] || 0) + 1;
+    saveStats();
+    btn.classList.add("correct");
+    $("feedback").textContent = "Correct !";
+    $("feedback").className = "good";
+  } else {
+    btn.classList.add("wrong");
+    mistakes.push(item.word);
+    const rightBtn = buttons.find((b) => b.dataset.val === correctVal);
+    rightBtn.classList.add("correct");
+    $("feedback").textContent = `Faux — la bonne réponse était « ${correctVal} ».`;
+    $("feedback").className = "bad";
+  }
+
+  $("score-live").textContent = `Score : ${score}`;
+
+  if (currentIndex < quiz.length - 1) {
+    $("btn-next").textContent = "Question suivante →";
+    $("btn-next").classList.remove("hidden");
+  } else {
+    $("btn-next").textContent = "Voir le résultat →";
+    $("btn-next").classList.remove("hidden");
+  }
+}
+
+function next() {
+  if (currentIndex < quiz.length - 1) {
+    currentIndex++;
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  showScreen("screen-result");
+  const pct = Math.round((score / quiz.length) * 100);
+  $("final-score").textContent = `${score} / ${quiz.length} (${pct} %)`;
+  $("final-progress").textContent = `Bâtons cochés pendant ce test : ${sticksGained}.`;
+
+  let comment;
+  if (pct === 100) comment = "Parfait !";
+  else if (pct >= 70) comment = "Très bien !";
+  else if (pct >= 40) comment = "Pas mal, continue.";
+  else comment = "Il faut réviser un peu.";
+  $("final-comment").textContent = comment;
+
+  const reviewList = $("review-list");
+  const reviewTitle = $("review-title");
+  reviewList.innerHTML = "";
+  if (mistakes.length === 0) {
+    reviewTitle.classList.add("hidden");
+  } else {
+    reviewTitle.classList.remove("hidden");
+    mistakes.forEach((word) => {
+      const li = document.createElement("li");
+      li.textContent = `${word.de} — ${word.fr} · ${sticksOf(word)} ✓`;
+      reviewList.appendChild(li);
+    });
+  }
+}
+
+initBaseSelect(); traitement, la finition", status: "neu" },
       { de: "die Schlichtheit", fr: "la simplicité", status: "neu" },
       { de: "die Bezeichnung", fr: "la désignation", status: "neu" },
       { de: "das Geschoss", fr: "le projectile (ou l'étage)", status: "neu" },
