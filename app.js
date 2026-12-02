@@ -38,7 +38,8 @@ function saveStats() {
 }
 
 function sticksOf(word) {
-  return (stats[selectedBase.id] && stats[selectedBase.id][word.de]) || 0;
+  const baseId = word._base || selectedBase.id;
+  return (stats[baseId] && stats[baseId][word.de]) || 0;
 }
 
 function statusOf(n) {
@@ -65,11 +66,33 @@ function populateSelect(select, entries) {
   select.value = entries[0][0];
 }
 
+const ALL_BASE = { id: "all", name: "Toutes les bases", words: [] };
+
+function buildAllBase() {
+  const seen = new Set();
+  const words = [];
+  for (const b of BASES) {
+    for (const w of b.words) {
+      const key = w.de.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      words.push({ ...w, _base: b.id });
+    }
+  }
+  ALL_BASE.words = words;
+}
+
+function homeBaseId(word) {
+  return word._base || selectedBase.id;
+}
+
 function initBaseSelect() {
   const select = $("base-select");
-  populateSelect(select, BASES.map((b) => [b.id, `${b.name} (${b.words.length} mots)`]));
+  buildAllBase();
+  populateSelect(select, BASES.map((b) => [b.id, `${b.name} (${b.words.length} mots)`])
+    .concat([["all", `Toutes les bases (${ALL_BASE.words.length} mots)`]]));
   select.addEventListener("change", () => {
-    selectedBase = BASES.find((b) => b.id === select.value);
+    selectedBase = select.value === "all" ? ALL_BASE : BASES.find((b) => b.id === select.value);
     refreshFilters();
   });
   $("dir-select").addEventListener("change", refreshPoolInfo);
@@ -295,8 +318,9 @@ function buildOptions(word) {
 
 function startTest() {
   reverse = $("dir-select").value === "fr-de";
-  const wanted = parseInt($("length-select").value, 10) || QUESTIONS_PER_TEST;
-  const pool = shuffle(currentPool()).slice(0, wanted);
+  const wanted = parseInt($("length-select").value, 10);
+  const all = shuffle(currentPool());
+  const pool = wanted > 0 ? all.slice(0, wanted) : all;
   if (pool.length === 0) {
     alert("Aucun mot ne correspond à ces filtres.");
     return;
@@ -357,8 +381,9 @@ function answer(btn, option) {
   if (option === item.word) {
     score++;
     sticksGained++;
-    stats[selectedBase.id] = stats[selectedBase.id] || {};
-    stats[selectedBase.id][item.word.de] = (stats[selectedBase.id][item.word.de] || 0) + 1;
+    const baseId = homeBaseId(item.word);
+    stats[baseId] = stats[baseId] || {};
+    stats[baseId][item.word.de] = (stats[baseId][item.word.de] || 0) + 1;
     saveStats();
     btn.classList.add("correct");
     $("feedback").textContent = "Correct !";
@@ -385,7 +410,7 @@ function answer(btn, option) {
 }
 
 function showExample(word) {
-  const map = (typeof BEISPIELE !== "undefined" && BEISPIELE[selectedBase.id]) || {};
+  const map = (typeof BEISPIELE !== "undefined" && BEISPIELE[homeBaseId(word)]) || {};
   const b = map[word.de];
   const el2 = $("example");
   if (!b) {
