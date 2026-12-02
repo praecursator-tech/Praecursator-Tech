@@ -1,6 +1,10 @@
 const QUESTIONS_PER_TEST = 10;
 const CHOICES_PER_QUESTION = 4;
 const STORAGE_KEY = "vokabel_stats_v1";
+const GIST_TOKEN_KEY = "vokabel_gist_token";
+const GIST_ID_KEY = "vokabel_gist_id";
+const GIST_FILENAME = "progression.json";
+const GIST_DESCRIPTION = "Test de vocabulaire allemand — progression";
 const FAM_LABELS = {
   subst: "Substantifs",
   verb: "Verbes",
@@ -77,8 +81,125 @@ function initBaseSelect() {
   $("btn-next").addEventListener("click", next);
   $("btn-reset").addEventListener("click", resetStats);
   $("btn-menu").addEventListener("click", goMenu);
+  initCloudUi();
   selectedBase = BASES[0];
   refreshFilters();
+}
+
+function cloudMsg(text) {
+  $("cloud-status").textContent = text;
+}
+
+function initCloudUi() {
+  cloudMsg(localStorage.getItem(GIST_TOKEN_KEY) ? "Token enregistré ✔" : "");
+  $("btn-save-token").addEventListener("click", saveToken);
+  $("btn-cloud-save").addEventListener("click", onlineSave);
+  $("btn-cloud-load").addEventListener("click", onlineLoad);
+}
+
+async function ghFetch(path, options) {
+  const token = localStorage.getItem(GIST_TOKEN_KEY);
+  if (!token) throw new Error("Aucun token enregistré.");
+  return fetch("https://api.github.com" + path, Object.assign({}, options || {}, {
+    headers: Object.assign(
+      { Accept: "application/vnd.github+json", Authorization: "Bearer " + token },
+      (options && options.headers) || {}
+    )
+  }));
+}
+
+async function saveToken() {
+  const val = $("token-input").value.trim();
+  if (!val) {
+    cloudMsg("Colle d'abord ton token dans le champ.");
+    return;
+  }
+  localStorage.setItem(GIST_TOKEN_KEY, val);
+  try {
+    const res = await ghFetch("/user");
+    if (!res.ok) throw new Error("code " + res.status);
+    const me = await res.json();
+    $("token-input").value = "";
+    cloudMsg("Token enregistré ✔ (connecté : " + me.login + ")");
+  } catch (e) {
+    localStorage.removeItem(GIST_TOKEN_KEY);
+    cloudMsg("Token invalide — rien n'a été enregistré.");
+  }
+}
+
+async function findGist() {
+  const cached = localStorage.getItem(GIST_ID_KEY);
+  if (cached) {
+    const res = await ghFetch("/gists/" + cached);
+    if (res.ok) return res.json();
+    localStorage.removeItem(GIST_ID_KEY);
+  }
+  const res = await ghFetch("/gists?per_page=100");
+  if (!res.ok) throw new Error("code " + res.status);
+  const list = await res.json();
+  const found = (list || []).find(
+    (g) => g.description === GIST_DESCRIPTION && g.files && g.files[GIST_FILENAME]
+  );
+  if (found) localStorage.setItem(GIST_ID_KEY, found.id);
+  return found || null;
+}
+
+async function onlineSave() {
+  cloudMsg("Sauvegarde en cours…");
+  try {
+    const payload = JSON.stringify({ version: 1, savedAt: new Date().toISOString(), stats: stats });
+    const gist = await findGist();
+    const body = JSON.stringify({ files: { [GIST_FILENAME]: { content: payload } } });
+    const res = gist
+      ? await ghFetch("/gists/" + gist.id, { method: "PATCH", body: body })
+      : await ghFetch("/gists", {
+          method: "POST",
+          body: JSON.stringify({ description: GIST_DESCRIPTION, public: false, files: { [GIST_FILENAME]: { content: payload } } })
+        });
+    if (!res.ok) throw new Error("code " + res.status);
+    const g = await res.json();
+    localStorage.setItem(GIST_ID_KEY, g.id);
+    cloudMsg("Sauvegardé en ligne ✔ (" + new Date().toLocaleString() + ")");
+  } catch (e) {
+    cloudMsg("Échec de la sauvegarde — " + e.message);
+  }
+}
+
+async function onlineLoad() {
+  cloudMsg("Chargement…");
+  try {
+    const gist = await findGist();
+    if (!gist) {
+      cloudMsg("Aucune sauvegarde en ligne trouvée — fais d'abord une sauvegarde.");
+      return;
+    }
+    const file = gist.files[GIST_FILENAME];
+    if (!file || file.truncated) {
+      cloudMsg("Sauvegarde en ligne illisible.");
+      return;
+    }
+    const data = JSON.parse(file.content);
+    if (!data || !data.stats) {
+      cloudMsg("Sauvegarde en ligne vide.");
+      return;
+    }
+    let merged = 0;
+    for (const baseId of Object.keys(data.stats)) {
+      stats[baseId] = stats[baseId] || {};
+      for (const de of Object.keys(data.stats[baseId])) {
+        const v = data.stats[baseId][de] || 0;
+        if (v > (stats[baseId][de] || 0)) {
+          stats[baseId][de] = v;
+          merged++;
+        }
+      }
+    }
+    saveStats();
+    refreshPoolInfo();
+    cloudMsg("Progression restaurée ✔ — " + merged + " compteur(s) mis à jour.");
+  } catch (e) {
+    cloudMsg("Échec du chargement — " + e.message);
+  }
 }
 
 function refreshFilters() {
