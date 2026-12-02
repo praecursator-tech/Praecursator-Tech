@@ -347,7 +347,7 @@
     "das Training|l'entraînement|s",
     "traurig|triste|a",
     "trocken|sec|a",
-    "tschücs|salut, au revoir|e",
+    "tschüs|salut, au revoir|e",
     "das T-Shirt|le T-shirt|s",
     "die Tür|la porte|s",
     "typisch|typique|a",
