@@ -22,6 +22,7 @@ Application web statique (aucun build, aucune dépendance) : quiz de vocabulaire
 - Distracteurs de même famille grammaticale, faux amis privilégiés.
 - Bâtons : 0–2 ✓ = `neu` · 3–4 ✓ = `wiederholen` · 5+ ✓ = `gelernt` · filtre par statut possible.
 - Bâtons stockés par base d'origine ; fusion locale/nuage = maximum des deux compteurs.
+- Filtre « Préfixe/suffixe » : familles morphologiques calculées au chargement (`-ung`, `-heit`, `-ieren`, préfixes verbaux `ver-`, `ab-`, `an-`…), visibles dès 2 mots dans le pool.
 
 ## Taxonomie Thema (11 thèmes + 1)
 
@@ -62,10 +63,9 @@ Notes d'implémentation : l'id `schule` fusionne dans `arbeit` (catégorie uniqu
 
 1. **23 % de `funk`** : trop de mots génériques (verbes courants, adjectifs de base) sans thème. Faut-il réaffecter au cas par cas, créer une catégorie « Verbes & adjectifs courants », ou laisser tel quel ? *(ouvert — relecture utilisateur en attente)*
 2. **Arbitrages tranchés sans validation** : `die Bank` → Einkaufen, `das Bild` → Kommunikation & Medien, `wandern`/`Wanderung` → Unterwegs. À réviser si contestés. *(ouvert)*
-3. **Champs `cat`** : catégories présentes surtout dans la base travail, redondantes avec `thema` ailleurs — faut-il les retirer des bases Goethe ? *(ouvert)*
-4. **Seuils 3/5 bâtons** : arbitraires. Faut-il des paliers par niveau (A1 plus rapide que B1) ? *(ouvert)*
-5. **Vérification linguistique** : B1 vérifiée ; A2 partiellement (PONS) ; articles et familles grammaticales à recontrôler sur A1/A2 après les rajouts de fichiers. *(en cours)*
-7. **Double-sens** (`die Bank` banc/banque…) : premier sens retenu, gestion multi-sens reportée. *(reporté, assumé)*
+3. **Seuils 3/5 bâtons** : arbitraires. Faut-il des paliers par niveau (A1 plus rapide que B1) ? *(ouvert)*
+4. **Vérification linguistique** : B1 vérifiée ; A2 partiellement (PONS) ; articles et familles grammaticales à recontrôler sur A1/A2 après les rajouts de fichiers. *(en cours)*
+5. **Double-sens** (`die Bank` banc/banque…) : premier sens retenu, gestion multi-sens reportée. *(reporté, assumé)*
 
 ## Pièges & leçons (journal d'erreurs curaté)
 
@@ -81,6 +81,7 @@ Notes d'implémentation : l'id `schule` fusionne dans `arbeit` (catégorie uniqu
 
 | Date (UTC) | PR | Contenu |
 |---|---|---|
+| 2026-12-03 | #14 | Filtre « Préfixe/suffixe » : `cat` recalculé en familles morphologiques, anciennes catégories retirées |
 | 2026-12-03 | #13 | Formes féminines corrigées : die Friseurin, die Schülerin, die Sekretärin (données + exemples + thema) |
 | 2026-12-03 | #12 | Beispiele B1 (1747), vérification linguistique B1 : couverture complète des 4 bases |
 | 2026-12-03 | #11 | Beispiele A2 (606), vérification linguistique A2 |

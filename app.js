@@ -20,9 +20,52 @@ for (const [cat, list] of Object.entries(THEMEN)) {
   for (const wd of list.split("|")) THEMA_OF[wd] = cat;
 }
 
+const CAT_RULES = [
+  { id: "ung", label: "suffixe -ung", re: /ung$/i },
+  { id: "heit", label: "suffixe -heit", re: /heit$/i },
+  { id: "keit", label: "suffixe -keit", re: /keit$/i },
+  { id: "schaft", label: "suffixe -schaft", re: /schaft$/i },
+  { id: "tion", label: "suffixe -tion", re: /tion$/i },
+  { id: "ieren", label: "suffixe -ieren", re: /ieren$/i },
+  { id: "lich", label: "suffixe -lich", re: /lich$/i },
+  { id: "isch", label: "suffixe -isch", re: /isch$/i },
+  { id: "bar", label: "suffixe -bar", re: /bar$/i },
+  { id: "los", label: "suffixe -los", re: /los$/i },
+  { id: "chen", label: "suffixe -chen", re: /chen$/i },
+  { id: "zuru", label: "préfixe zurück-", re: /^zurück/i, verbOnly: true },
+  { id: "ver", label: "préfixe ver-", re: /^ver/i, verbOnly: true },
+  { id: "be", label: "préfixe be-", re: /^be/i, verbOnly: true },
+  { id: "er", label: "préfixe er-", re: /^er/i, verbOnly: true },
+  { id: "ent", label: "préfixe ent-", re: /^ent/i, verbOnly: true },
+  { id: "un", label: "préfixe un-", re: /^un/i, verbOnly: true },
+  { id: "zer", label: "préfixe zer-", re: /^zer/i, verbOnly: true },
+  { id: "miss", label: "préfixe miss-", re: /^miss/i, verbOnly: true },
+  { id: "ab", label: "préfixe ab-", re: /^ab/i, verbOnly: true },
+  { id: "an", label: "préfixe an-", re: /^an/i, verbOnly: true },
+  { id: "auf", label: "préfixe auf-", re: /^auf/i, verbOnly: true },
+  { id: "aus", label: "préfixe aus-", re: /^aus/i, verbOnly: true },
+  { id: "ein", label: "préfixe ein-", re: /^ein/i, verbOnly: true },
+  { id: "mit", label: "préfixe mit-", re: /^mit/i, verbOnly: true },
+  { id: "nach", label: "préfixe nach-", re: /^nach/i, verbOnly: true },
+  { id: "vor", label: "préfixe vor-", re: /^vor/i, verbOnly: true },
+  { id: "zu", label: "préfixe zu-", re: /^zu/i, verbOnly: true },
+  { id: "ueber", label: "préfixe über-", re: /^über/i, verbOnly: true },
+  { id: "unter", label: "préfixe unter-", re: /^unter/i, verbOnly: true }
+];
+
+function assignCat(word) {
+  const de = word.de.replace(/^(der|die|das)\s+/i, "");
+  for (const r of CAT_RULES) {
+    if (r.verbOnly && word.fam !== "verb") continue;
+    if (r.re.test(de)) return r.id;
+  }
+  return "";
+}
+
 for (const b of BASES) {
   for (const w of b.words) {
     w.thema = THEMA_OF[w.de] || "funk";
+    w.cat = assignCat(w);
   }
 }
 
@@ -282,16 +325,23 @@ function refreshFilters() {
 
 function refreshCatSelect() {
   const fam = $("fam-select").value;
-  const cats = [...new Set(
-    selectedBase.words
-      .filter((w) => fam === "all" || w.fam === fam)
-      .map((w) => w.cat)
-      .filter(Boolean)
-  )];
-  const useful = cats.length > 1;
+  const pool = selectedBase.words.filter((w) => fam === "all" || w.fam === fam);
+  const counts = {};
+  for (const w of pool) {
+    if (!w.cat) continue;
+    counts[w.cat] = (counts[w.cat] || 0) + 1;
+  }
+  const entries = Object.entries(counts)
+    .filter(([, n]) => n >= 2)
+    .sort((a, b) => b[1] - a[1])
+    .map(([id, n]) => {
+      const rule = CAT_RULES.find((r) => r.id === id);
+      return [id, `${rule ? rule.label : id} (${n})`];
+    });
+  const useful = entries.length > 0;
   $("cat-select").classList.toggle("hidden", !useful);
   $("cat-label").classList.toggle("hidden", !useful);
-  populateSelect($("cat-select"), [["all", "Toutes les catégories"]].concat(cats.map((c) => [c, c])));
+  populateSelect($("cat-select"), [["all", "Toutes les familles"]].concat(entries));
 }
 
 function refreshThemaSelect() {
