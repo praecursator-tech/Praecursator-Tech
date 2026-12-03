@@ -1,52 +1,6 @@
-// Données du test de vocabulaire — généré depuis vokabelliste-kategorien.md
+// Données du test de vocabulaire — base « travail » (les autres bases sont dans data-a1/a2/b1.js)
 // fam : subst | verb | adj | adv | expr — cat : catégorie de révision — ff : faux amis
 const BASES = [
-  {
-    id: "essentiels",
-    name: "Essentiels du quotidien",
-    words: [
-      { de: "der Apfel", fr: "la pomme", fam: "subst", cat: "Essentiels" },
-      { de: "das Haus", fr: "la maison", fam: "subst", cat: "Essentiels" },
-      { de: "das Buch", fr: "le livre", fam: "subst", cat: "Essentiels" },
-      { de: "die Katze", fr: "le chat", fam: "subst", cat: "Essentiels" },
-      { de: "der Hund", fr: "le chien", fam: "subst", cat: "Essentiels" },
-      { de: "das Wasser", fr: "l'eau", fam: "subst", cat: "Essentiels" },
-      { de: "die Sonne", fr: "le soleil", fam: "subst", cat: "Essentiels" },
-      { de: "der Tisch", fr: "la table", fam: "subst", cat: "Essentiels" },
-      { de: "das Auto", fr: "la voiture", fam: "subst", cat: "Essentiels" },
-      { de: "die Schule", fr: "l'école", fam: "subst", cat: "Essentiels" },
-      { de: "der Freund", fr: "l'ami", fam: "subst", cat: "Essentiels" },
-      { de: "die Stadt", fr: "la ville", fam: "subst", cat: "Essentiels" },
-      { de: "das Brot", fr: "le pain", fam: "subst", cat: "Essentiels" },
-      { de: "die Milch", fr: "le lait", fam: "subst", cat: "Essentiels" },
-      { de: "der Baum", fr: "l'arbre", fam: "subst", cat: "Essentiels" },
-      { de: "das Fenster", fr: "la fenêtre", fam: "subst", cat: "Essentiels" },
-      { de: "die Tür", fr: "la porte", fam: "subst", cat: "Essentiels" },
-      { de: "der Stuhl", fr: "la chaise", fam: "subst", cat: "Essentiels" },
-      { de: "das Kind", fr: "l'enfant", fam: "subst", cat: "Essentiels" },
-      { de: "die Frau", fr: "la femme", fam: "subst", cat: "Essentiels" },
-      { de: "der Mann", fr: "l'homme", fam: "subst", cat: "Essentiels" },
-      { de: "das Essen", fr: "la nourriture", fam: "subst", cat: "Essentiels" },
-      { de: "die Arbeit", fr: "le travail", fam: "subst", cat: "Essentiels" },
-      { de: "der Regen", fr: "la pluie", fam: "subst", cat: "Essentiels" },
-      { de: "die Nacht", fr: "la nuit", fam: "subst", cat: "Essentiels" },
-      { de: "der Morgen", fr: "le matin", fam: "subst", cat: "Essentiels" },
-      { de: "das Meer", fr: "la mer", fam: "subst", cat: "Essentiels" },
-      { de: "die Blume", fr: "la fleur", fam: "subst", cat: "Essentiels" },
-      { de: "der Vogel", fr: "l'oiseau", fam: "subst", cat: "Essentiels" },
-      { de: "das Pferd", fr: "le cheval", fam: "subst", cat: "Essentiels" },
-      { de: "die Uhr", fr: "l'horloge", fam: "subst", cat: "Essentiels" },
-      { de: "das Geld", fr: "l'argent", fam: "subst", cat: "Essentiels" },
-      { de: "der Weg", fr: "le chemin", fam: "subst", cat: "Essentiels" },
-      { de: "die Frage", fr: "la question", fam: "subst", cat: "Essentiels" },
-      { de: "die Antwort", fr: "la réponse", fam: "subst", cat: "Essentiels" },
-      { de: "das Zimmer", fr: "la chambre", fam: "subst", cat: "Essentiels" },
-      { de: "der Schlüssel", fr: "la clé", fam: "subst", cat: "Essentiels" },
-      { de: "die Brille", fr: "les lunettes", fam: "subst", cat: "Essentiels" },
-      { de: "das Hemd", fr: "la chemise", fam: "subst", cat: "Essentiels" },
-      { de: "der Schuh", fr: "la chaussure", fam: "subst", cat: "Essentiels" }
-    ]
-  },
   {
     id: "travail",
     name: "Ma liste de travail",

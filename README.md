@@ -13,7 +13,7 @@ Application web statique (aucun build, aucune dépendance) : quiz de vocabulaire
 | `data-a1.js`, `data-a2.js`, `data-b1.js` | Bases A1 (678), A2 (606), B1 (1747) |
 | `data.js` | Base « travail » (216, vocab en cours d'apprentissage) + mode « Toutes les bases » |
 | `themen.js` | Taxonomie thématique : `THEMEN` (de → id) + `THEMEN_LABELS` |
-| `beispiele.js` | Exemples en contexte (base travail) |
+| `beispiele.js` | Exemples en contexte (travail : 304, A1 : 678 ; clés = ids de base) |
 | `app.js`, `index.html`, `style.css` | Logique, interface, style |
 
 ## Règles du jeu
@@ -52,7 +52,7 @@ Notes d'implémentation : l'id `schule` fusionne dans `arbeit` (catégorie uniqu
 2. **Arbitrages tranchés sans validation** : `die Bank` → Einkaufen, `das Bild` → Kommunikation & Medien, `wandern`/`Wanderung` → Unterwegs. À réviser si contestés. *(ouvert)*
 3. **Champs `cat`** : catégories présentes surtout dans la base travail, redondantes avec `thema` ailleurs — faut-il les retirer des bases Goethe ? *(ouvert)*
 4. **Seuils 3/5 bâtons** : arbitraires. Faut-il des paliers par niveau (A1 plus rapide que B1) ? *(ouvert)*
-5. **Exemples en contexte** : uniquement sur la base travail pour l'instant. A1/A2/B1 prévus. *(en cours)*
+5. **Exemples en contexte** : travail (304) et A1 (678) couverts, vérification des traductions A1 faite au passage (aucune correction nécessaire). Restent A2 (606) et B1 (1747). *(en cours)*
 6. **Vérification linguistique** : B1 vérifiée ; A2 partiellement (PONS) ; articles et familles grammaticales à recontrôler sur A1/A2 après les rajouts de fichiers. *(en cours)*
 7. **Double-sens** (`die Bank` banc/banque…) : premier sens retenu, gestion multi-sens reportée. *(reporté, assumé)*
 
@@ -70,6 +70,7 @@ Notes d'implémentation : l'id `schule` fusionne dans `arbeit` (catégorie uniqu
 
 | Date (UTC) | PR | Contenu |
 |---|---|---|
+| 2026-12-03 | #10 | Beispiele A1 (678), vérification linguistique A1, base morte « essentiels » retirée de data.js |
 | 2026-12-03 | #9 | README réécrit : taxonomie thema documentée, questions ouvertes, pièges & leçons |
 | 2026-12-03 | #8 | Taxonomie thema + filtre, dédoublonnage travail (216), options « toutes bases »/« illimité » en tête |
 | 2026-12-03 | #7 | Articles manquants, filtre catégorie conditionnel, exemples + affinage grammatical |
