@@ -15,6 +15,17 @@ const FAM_LABELS = {
   prep: "Prépositions"
 };
 
+const THEMA_OF = {};
+for (const [cat, list] of Object.entries(THEMEN)) {
+  for (const wd of list.split("|")) THEMA_OF[wd] = cat;
+}
+
+for (const b of BASES) {
+  for (const w of b.words) {
+    w.thema = THEMA_OF[w.de] || "funk";
+  }
+}
+
 let stats = loadStats();
 let selectedBase = null;
 let reverse = false;
@@ -82,6 +93,31 @@ function buildAllBase() {
   ALL_BASE.words = words;
 }
 
+function migrateStats() {
+  const trav = stats.travail;
+  if (!trav) return;
+  let changed = false;
+  for (const b of BASES) {
+    if (b.id === "travail") continue;
+    for (const w of b.words) {
+      const v = trav[w.de];
+      if (typeof v === "number" && v > ((stats[b.id] && stats[b.id][w.de]) || 0)) {
+        stats[b.id] = stats[b.id] || {};
+        stats[b.id][w.de] = v;
+        changed = true;
+      }
+    }
+  }
+  const travailBase = BASES.find((b) => b.id === "travail");
+  for (const k of Object.keys(trav)) {
+    if (!travailBase.words.some((w) => w.de === k)) {
+      delete trav[k];
+      changed = true;
+    }
+  }
+  if (changed) saveStats();
+}
+
 function homeBaseId(word) {
   return word._base || selectedBase.id;
 }
@@ -89,8 +125,9 @@ function homeBaseId(word) {
 function initBaseSelect() {
   const select = $("base-select");
   buildAllBase();
-  populateSelect(select, BASES.map((b) => [b.id, `${b.name} (${b.words.length} mots)`])
-    .concat([["all", `Toutes les bases (${ALL_BASE.words.length} mots)`]]));
+  migrateStats();
+  populateSelect(select, [["all", `Toutes les bases (${ALL_BASE.words.length} mots)`]]
+    .concat(BASES.map((b) => [b.id, `${b.name} (${b.words.length} mots)`])));
   select.addEventListener("change", () => {
     selectedBase = select.value === "all" ? ALL_BASE : BASES.find((b) => b.id === select.value);
     refreshFilters();
@@ -101,6 +138,7 @@ function initBaseSelect() {
     refreshPoolInfo();
   });
   $("cat-select").addEventListener("change", refreshPoolInfo);
+  $("thema-select").addEventListener("change", refreshPoolInfo);
   $("status-select").addEventListener("change", refreshPoolInfo);
   $("btn-start").addEventListener("click", startTest);
   $("btn-restart").addEventListener("click", startTest);
@@ -109,7 +147,7 @@ function initBaseSelect() {
   $("btn-reset").addEventListener("click", resetStats);
   $("btn-menu").addEventListener("click", goMenu);
   initCloudUi();
-  selectedBase = BASES[0];
+  selectedBase = select.value === "all" ? ALL_BASE : BASES.find((b) => b.id === select.value);
   refreshFilters();
 }
 
@@ -238,6 +276,7 @@ function refreshFilters() {
     )
   );
   refreshCatSelect();
+  refreshThemaSelect();
   refreshPoolInfo();
 }
 
@@ -255,13 +294,27 @@ function refreshCatSelect() {
   populateSelect($("cat-select"), [["all", "Toutes les catégories"]].concat(cats.map((c) => [c, c])));
 }
 
+function refreshThemaSelect() {
+  const fam = $("fam-select").value;
+  const pool = selectedBase.words.filter((w) => fam === "all" || w.fam === fam);
+  const entries = Object.keys(THEMEN_LABELS)
+    .map((id) => {
+      const n = pool.filter((w) => w.thema === id).length;
+      return [id, `${THEMEN_LABELS[id]} (${n})`];
+    })
+    .filter(([, label]) => !/\(0\)$/.test(label));
+  populateSelect($("thema-select"), [["all", "Tous les thèmes"]].concat(entries));
+}
+
 function currentPool() {
   const fam = $("fam-select").value;
   const cat = $("cat-select").value;
+  const thema = $("thema-select").value;
   const st = $("status-select").value;
   return selectedBase.words.filter((w) =>
     (fam === "all" || w.fam === fam) &&
     (cat === "all" || w.cat === cat) &&
+    (thema === "all" || w.thema === thema) &&
     (st === "all" || statusOf(sticksOf(w)) === st)
   );
 }
