@@ -1,16 +1,77 @@
-## Hi there 👋
+# Vokabeltrainer — Test de vocabulaire allemand → français
 
-<!--
-**praecursator-tech/Praecursator-Tech** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+Application web statique (aucun build, aucune dépendance) : quiz de vocabulaire par QCM, suivi d'apprentissage par « bâtons » (✓), sauvegarde locale + synchronisation en ligne (Gist).
 
-Here are some ideas to get you started:
+**Jouer : [praecursator-tech.github.io/Praecursator-Tech](https://praecursator-tech.github.io/Praecursator-Tech/)**
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+---
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `data-a1.js`, `data-a2.js`, `data-b1.js` | Bases A1 (678), A2 (606), B1 (1747) |
+| `data.js` | Base « travail » (216, vocab en cours d'apprentissage) + mode « Toutes les bases » |
+| `themen.js` | Taxonomie thématique : `THEMEN` (de → id) + `THEMEN_LABELS` |
+| `beispiele.js` | Exemples en contexte (base travail) |
+| `app.js`, `index.html`, `style.css` | Logique, interface, style |
+
+## Règles du jeu
+
+- 10 mots par test (ou longueur au choix, ou illimité), 4 choix, sens DE→FR ou FR→DE.
+- Distracteurs de même famille grammaticale, faux amis privilégiés.
+- Bâtons : 0–2 ✓ = `neu` · 3–4 ✓ = `wiederholen` · 5+ ✓ = `gelernt` · filtre par statut possible.
+- Bâtons stockés par base d'origine ; fusion locale/nuage = maximum des deux compteurs.
+
+## Taxonomie Thema (11 thèmes + 1)
+
+Attribution mot par mot dans `themen.js`, contrôlée par tests (couverture, doublons, validité).
+
+| Id | Thème | Mots |
+|---|---|---|
+| `perso` | Menschen, Familie & Gefühle | 354 |
+| `sante` | Körper & Gesundheit | 186 |
+| `essen` | Essen & Trinken | 176 |
+| `wohnen` | Wohnen & Haushalt | 175 |
+| `arbeit` | Arbeit, Schule & Studium | 309 |
+| `unterwegs` | Unterwegs: Verkehr & Reisen | 184 |
+| `einkauf` | Einkaufen & Geld | 118 |
+| `natur` | Natur, Wetter & Umwelt | 277 |
+| `zeit` | Zeit & Zahlen | 299 |
+| `komm` | Kommunikation & Medien | 274 |
+| `kultur` | Kultur, Freizeit & Kunst | 151 |
+| `funk` | Funktionswörter & Allgemein | 744 |
+
+Notes d'implémentation : l'id `schule` fusionne dans `arbeit` (catégorie unique) ; mots inclassables → `funk` ; la table de correspondance est inversée (`THEMA_OF`) car 3 mots (`essen`, `wohnen`, `unterwegs`) portent le même nom qu'un id de catégorie. Taxonomie maison inspirée des listes Goethe A1–B1 — rien d'officiel n'existe à ce niveau de granularité (14 catégories proposées, 12 retenues, validées ensemble le 2026-12-02).
+
+## Questions ouvertes (méthodologie)
+
+> Hygiène : chaque question a un statut. Une question résolue est supprimée (décision consignée dans le commit/PR), pas cochée. Objectif : liste courte, relue à chaque session de travail.
+
+1. **23 % de `funk`** : trop de mots génériques (verbes courants, adjectifs de base) sans thème. Faut-il réaffecter au cas par cas, créer une catégorie « Verbes & adjectifs courants », ou laisser tel quel ? *(ouvert — relecture utilisateur en attente)*
+2. **Arbitrages tranchés sans validation** : `die Bank` → Einkaufen, `das Bild` → Kommunikation & Medien, `wandern`/`Wanderung` → Unterwegs. À réviser si contestés. *(ouvert)*
+3. **Champs `cat`** : catégories présentes surtout dans la base travail, redondantes avec `thema` ailleurs — faut-il les retirer des bases Goethe ? *(ouvert)*
+4. **Seuils 3/5 bâtons** : arbitraires. Faut-il des paliers par niveau (A1 plus rapide que B1) ? *(ouvert)*
+5. **Exemples en contexte** : uniquement sur la base travail pour l'instant. A1/A2/B1 prévus. *(en cours)*
+6. **Vérification linguistique** : B1 vérifiée ; A2 partiellement (PONS) ; articles et familles grammaticales à recontrôler sur A1/A2 après les rajouts de fichiers. *(en cours)*
+7. **Double-sens** (`die Bank` banc/banque…) : premier sens retenu, gestion multi-sens reportée. *(reporté, assumé)*
+
+## Pièges & leçons (journal d'erreurs curaté)
+
+> Hygiène : uniquement les erreurs **coûteuses ou récurrentes** (pas les typos). Max ~10 entrées ; une leçon appliquée et démontrée peut être retirée. Chaque entrée : symptôme → cause → règle.
+
+- **Fusion d'une PR avant le dernier push** (PR #7) : un commit livré après la fusion a été perdu, récupéré en cherry-pick. → Règle : avant de fusionner, vérifier que le nombre de commits affiché correspond à ce qui a été convenu.
+- **Listes de mots jointes par un séparateur** : la virgule casse (`der, die, das`), l'assignation par clé directe casse aussi (collision mot/id de catégorie). → Règle : séparateur `|` + lookup inversé + test de couverture systématique.
+- **`const` au niveau script (Node `vm`/`Function`)** : invisibles hors du scope du script → erreurs « is not defined » trompeuses. → Règle : dans les harnais, passer par `return { ... }` de `new Function`.
+- **Signature de commit GPG rejetée (403)** dans le clone → `git -c commit.gpgsign=false commit`.
+- **Jamais de token dans les échanges ou les fichiers** (un token a fuité dans une conversation, révoqué depuis). → Règle : token uniquement dans le champ prévu de l'interface, jamais dans le repo.
+
+## Historique de révision
+
+| Date (UTC) | PR | Contenu |
+|---|---|---|
+| 2026-12-03 | #9 | README réécrit : taxonomie thema documentée, questions ouvertes, pièges & leçons |
+| 2026-12-03 | #8 | Taxonomie thema + filtre, dédoublonnage travail (216), options « toutes bases »/« illimité » en tête |
+| 2026-12-03 | #7 | Articles manquants, filtre catégorie conditionnel, exemples + affinage grammatical |
+| 2026-12-02 | #6 | Test illimité + option toutes les bases, bâtons par base d'origine |
+| 2026-12-02 | #5 | Beispiele en contexte, greifend/packend, corrections A1 |
