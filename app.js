@@ -15,6 +15,17 @@ const FAM_LABELS = {
   prep: "Prépositions"
 };
 
+const THEMA_OF = {};
+for (const [cat, list] of Object.entries(THEMEN)) {
+  for (const wd of list.split("|")) THEMA_OF[wd] = cat;
+}
+
+for (const b of BASES) {
+  for (const w of b.words) {
+    w.thema = THEMA_OF[w.de] || "funk";
+  }
+}
+
 let stats = loadStats();
 let selectedBase = null;
 let reverse = false;
@@ -127,6 +138,7 @@ function initBaseSelect() {
     refreshPoolInfo();
   });
   $("cat-select").addEventListener("change", refreshPoolInfo);
+  $("thema-select").addEventListener("change", refreshPoolInfo);
   $("status-select").addEventListener("change", refreshPoolInfo);
   $("btn-start").addEventListener("click", startTest);
   $("btn-restart").addEventListener("click", startTest);
@@ -264,6 +276,7 @@ function refreshFilters() {
     )
   );
   refreshCatSelect();
+  refreshThemaSelect();
   refreshPoolInfo();
 }
 
@@ -281,13 +294,27 @@ function refreshCatSelect() {
   populateSelect($("cat-select"), [["all", "Toutes les catégories"]].concat(cats.map((c) => [c, c])));
 }
 
+function refreshThemaSelect() {
+  const fam = $("fam-select").value;
+  const pool = selectedBase.words.filter((w) => fam === "all" || w.fam === fam);
+  const entries = Object.keys(THEMEN_LABELS)
+    .map((id) => {
+      const n = pool.filter((w) => w.thema === id).length;
+      return [id, `${THEMEN_LABELS[id]} (${n})`];
+    })
+    .filter(([, label]) => !/\(0\)$/.test(label));
+  populateSelect($("thema-select"), [["all", "Tous les thèmes"]].concat(entries));
+}
+
 function currentPool() {
   const fam = $("fam-select").value;
   const cat = $("cat-select").value;
+  const thema = $("thema-select").value;
   const st = $("status-select").value;
   return selectedBase.words.filter((w) =>
     (fam === "all" || w.fam === fam) &&
     (cat === "all" || w.cat === cat) &&
+    (thema === "all" || w.thema === thema) &&
     (st === "all" || statusOf(sticksOf(w)) === st)
   );
 }
