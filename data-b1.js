@@ -1755,7 +1755,7 @@
     name: "Niveau B1 (Goethe)",
     words: RAW.map(function (r) {
       const p = r.split("|");
-      return { de: p[0], fr: p[1], fam: FAMS[p[2]], cat: "B1 (Goethe)" };
+      return { de: p[0], fr: p[1], fam: FAMS[p[2]] };
     })
   };
   const i = BASES.findIndex(function (b) { return b.id === "a2"; });
