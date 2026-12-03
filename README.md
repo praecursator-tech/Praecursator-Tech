@@ -81,6 +81,7 @@ Notes d'implémentation : l'id `schule` fusionne dans `arbeit` (catégorie uniqu
 
 | Date (UTC) | PR | Contenu |
 |---|---|---|
+| 2026-12-03 | #13 | Formes féminines corrigées : die Friseurin, die Schülerin, die Sekretärin (données + exemples + thema) |
 | 2026-12-03 | #12 | Beispiele B1 (1747), vérification linguistique B1 : couverture complète des 4 bases |
 | 2026-12-03 | #11 | Beispiele A2 (606), vérification linguistique A2 |
 | 2026-12-03 | #10 | Beispiele A1 (678), vérification linguistique A1, base morte « essentiels » retirée de data.js |
