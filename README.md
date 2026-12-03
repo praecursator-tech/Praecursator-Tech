@@ -44,6 +44,18 @@ Attribution mot par mot dans `themen.js`, contrôlée par tests (couverture, dou
 
 Notes d'implémentation : l'id `schule` fusionne dans `arbeit` (catégorie unique) ; mots inclassables → `funk` ; la table de correspondance est inversée (`THEMA_OF`) car 3 mots (`essen`, `wohnen`, `unterwegs`) portent le même nom qu'un id de catégorie. Taxonomie maison inspirée des listes Goethe A1–B1 — rien d'officiel n'existe à ce niveau de granularité (14 catégories proposées, 12 retenues, validées ensemble le 2026-12-02).
 
+## Prochaine fonctionnalité à rajouter
+
+> Hygiène : User deposit here new ideas / asks once if it should be worked on and if refused go back to work in progress
+
+1. Rajouter une option qui définit le nombre de réponses possibles
+2. Travailler les distracteurs pour qu'il soit plus efficace
+3. Retravailler la base de Beispiel avec des exemples plus compliqués littéraire
+
+## Prochaine fonctionnalité à rajouter
+
+> Hygiène : User deposit here spotted errors and interrogation / read once each new session
+
 ## Questions ouvertes (méthodologie)
 
 > Hygiène : chaque question a un statut. Une question résolue est supprimée (décision consignée dans le commit/PR), pas cochée. Objectif : liste courte, relue à chaque session de travail.
