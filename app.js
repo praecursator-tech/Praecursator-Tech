@@ -1,5 +1,5 @@
 const QUESTIONS_PER_TEST = 10;
-const CHOICES_PER_QUESTION = 4;
+let CHOICES_PER_QUESTION = 4;
 const STORAGE_KEY = "vokabel_stats_v1";
 const GIST_TOKEN_KEY = "vokabel_gist_token";
 const GIST_ID_KEY = "vokabel_gist_id";
@@ -424,6 +424,7 @@ function buildOptions(word) {
 
 function startTest() {
   reverse = $("dir-select").value === "fr-de";
+  CHOICES_PER_QUESTION = parseInt($("choices-select").value, 10) || 4;
   const wanted = parseInt($("length-select").value, 10);
   const all = shuffle(currentPool());
   const pool = wanted > 0 ? all.slice(0, wanted) : all;
@@ -524,7 +525,7 @@ function showExample(word) {
     el2.classList.add("hidden");
     return;
   }
-  el2.textContent = `Beispiel : « ${b.bs} » — ${b.fr}`;
+  el2.textContent = `Beispiel : « ${b.bs} »`;
   el2.classList.remove("hidden");
 }
 

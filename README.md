@@ -18,8 +18,9 @@ Application web statique (aucun build, aucune dépendance) : quiz de vocabulaire
 
 ## Règles du jeu
 
-- 10 mots par test (ou longueur au choix, ou illimité), 4 choix, sens DE→FR ou FR→DE.
+- 10 mots par test (ou longueur au choix, ou illimité), 4 à 10 réponses par question (au choix, 4 par défaut), sens DE→FR ou FR→DE.
 - Distracteurs de même famille grammaticale, faux amis privilégiés.
+- Exemple en contexte (« Beispiel ») affiché juste sous le mot, après chaque réponse — en allemand uniquement.
 - Bâtons : 0–2 ✓ = `neu` · 3–4 ✓ = `wiederholen` · 5+ ✓ = `gelernt` · filtre par statut possible.
 - Bâtons stockés par base d'origine ; fusion locale/nuage = maximum des deux compteurs.
 - Filtre « Préfixe/suffixe » : familles morphologiques calculées au chargement (`-ung`, `-heit`, `-ieren`, préfixes verbaux `ver-`, `ab-`, `an-`…), visibles dès 2 mots dans le pool.
@@ -49,9 +50,8 @@ Notes d'implémentation : l'id `schule` fusionne dans `arbeit` (catégorie uniqu
 
 > Hygiène : User deposit here new ideas / asks once if it should be worked on and if refused go back to work in progress
 
-1. Rajouter une option qui définit le nombre de réponses possibles
-2. Travailler les distracteurs pour qu'il soit plus efficace
-3. Retravailler la base de Beispiel avec des exemples plus compliqués littéraire
+1. Travailler les distracteurs pour qu'il soit plus efficace
+2. Retravailler la base de Beispiel avec des exemples plus compliqués littéraire
 
 ## Prochaine fonctionnalité à rajouter
 
@@ -81,6 +81,8 @@ Notes d'implémentation : l'id `schule` fusionne dans `arbeit` (catégorie uniqu
 
 | Date (UTC) | PR | Contenu |
 |---|---|---|
+| 2026-12-03 | #16 | Exemple déplacé sous le mot (fin de page → sous le titre) ; traduction française retirée, allemand uniquement |
+| 2026-12-03 | #15 | Nombre de réponses réglable par question (4 à 10, 4 par défaut) |
 | 2026-12-03 | #14 | Filtre « Préfixe/suffixe » : `cat` recalculé en familles morphologiques, anciennes catégories retirées |
 | 2026-12-03 | #13 | Formes féminines corrigées : die Friseurin, die Schülerin, die Sekretärin (données + exemples + thema) |
 | 2026-12-03 | #12 | Beispiele B1 (1747), vérification linguistique B1 : couverture complète des 4 bases |
