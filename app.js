@@ -525,7 +525,7 @@ function showExample(word) {
     el2.classList.add("hidden");
     return;
   }
-  el2.textContent = `Beispiel : « ${b.bs} » — ${b.fr}`;
+  el2.textContent = `Beispiel : « ${b.bs} »`;
   el2.classList.remove("hidden");
 }
 
