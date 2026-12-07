@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Test de vocabulaire allemand</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
   <main id="app">
@@ -55,8 +55,11 @@
         <option value="neu">neu (0–1 ✓)</option>
         <option value="wiederholen">wiederholen (2–3 ✓)</option>
         <option value="encours">en cours (4 ✓)</option>
-        <option value="gelernt">gelernt (5+ ✓)</option>
+        <option value="gelernt">gelernt hors acquis (5+ ✓)</option>
+        <option value="acquis">✅ acquis (marqués)</option>
       </select>
+
+      <label class="check-line"><input type="checkbox" id="excl-acquis"> Exclure aussi les mots ✅ acquis des tirages « tous »</label>
 
       <p id="pool-info"></p>
       <p id="stats-info"></p>
@@ -81,11 +84,13 @@
 
       <p id="feedback"></p>
       <p id="example" class="hidden"></p>
+      <button id="btn-ignore" class="hidden">🤷 Ignorer (voir la réponse)</button>
       <button id="btn-next" class="hidden">Question suivante →</button>
       <button id="btn-stop">⏹ Arrêter le test</button>
       <div id="marks-row">
         <label><input type="checkbox" id="mark-fav"> ⭐ Favori</label>
         <label><input type="checkbox" id="mark-quest"> ❓ Interrogation</label>
+        <label><input type="checkbox" id="mark-acquis"> ✅ Acquis</label>
       </div>
     </section>
 
@@ -106,16 +111,18 @@
       <ul id="fav-list"></ul>
       <h3 id="quest-title">❓ Interrogations (0)</h3>
       <ul id="quest-list"></ul>
+      <h3 id="acq-title">✅ Acquis (0)</h3>
+      <ul id="acq-list"></ul>
       <button id="btn-lists-back" class="primary">← Retour au menu</button>
     </section>
 
   </main>
-  <script src="data.js"></script>
-  <script src="data-a1.js"></script>
-  <script src="data-a2.js"></script>
-  <script src="data-b1.js"></script>
-  <script src="beispiele.js"></script>
-  <script src="themen.js"></script>
-  <script src="app.js"></script>
+  <script src="data.js?v=18"></script>
+  <script src="data-a1.js?v=18"></script>
+  <script src="data-a2.js?v=18"></script>
+  <script src="data-b1.js?v=18"></script>
+  <script src="beispiele.js?v=18"></script>
+  <script src="themen.js?v=18"></script>
+  <script src="app.js?v=18"></script>
 </body>
 </html>
