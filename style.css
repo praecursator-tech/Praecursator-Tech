@@ -91,6 +91,13 @@ button:disabled { cursor: default; }
   padding: 0.5rem;
 }
 
+#marks-row {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 0.75rem;
+  font-size: 0.95rem;
+}
+
 .hidden { display: none; }
 
 #review-list {

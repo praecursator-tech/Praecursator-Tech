@@ -70,6 +70,8 @@ for (const b of BASES) {
 }
 
 let stats = loadStats();
+const MARKS_KEY = "vokabel_marks_v1";
+let marks = loadMarks();
 let selectedBase = null;
 let reverse = false;
 let quiz = [];
@@ -91,13 +93,36 @@ function saveStats() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch (e) {}
 }
 
+function loadMarks() {
+  try { return JSON.parse(localStorage.getItem(MARKS_KEY)) || {}; }
+  catch (e) { return {}; }
+}
+
+function saveMarks() {
+  try { localStorage.setItem(MARKS_KEY, JSON.stringify(marks)); } catch (e) {}
+}
+
+function isMarked(de, kind) {
+  return !!(marks[de] && marks[de][kind]);
+}
+
+function toggleMark(de, kind, on) {
+  if (on) {
+    (marks[de] = marks[de] || {})[kind] = 1;
+  } else if (marks[de]) {
+    delete marks[de][kind];
+    if (!Object.keys(marks[de]).length) delete marks[de];
+  }
+  saveMarks();
+}
+
 function sticksOf(word) {
   const baseId = word._base || selectedBase.id;
   return (stats[baseId] && stats[baseId][word.de]) || 0;
 }
 
 function statusOf(n) {
-  return n >= 5 ? "gelernt" : n >= 3 ? "wiederholen" : "neu";
+  return n >= 5 ? "gelernt" : n === 4 ? "encours" : n >= 2 ? "wiederholen" : "neu";
 }
 
 function shuffle(array) {
@@ -189,6 +214,14 @@ function initBaseSelect() {
   $("btn-stop").addEventListener("click", stopTest);
   $("btn-reset").addEventListener("click", resetStats);
   $("btn-menu").addEventListener("click", goMenu);
+  $("btn-lists").addEventListener("click", goLists);
+  $("btn-lists-back").addEventListener("click", goMenu);
+  $("mark-fav").addEventListener("change", () => {
+    toggleMark(quiz[currentIndex].word.de, "fav", $("mark-fav").checked);
+  });
+  $("mark-quest").addEventListener("change", () => {
+    toggleMark(quiz[currentIndex].word.de, "quest", $("mark-quest").checked);
+  });
   initCloudUi();
   selectedBase = select.value === "all" ? ALL_BASE : BASES.find((b) => b.id === select.value);
   refreshFilters();
@@ -372,9 +405,9 @@ function currentPool() {
 function refreshPoolInfo() {
   const n = currentPool().length;
   $("pool-info").textContent = `${n} mot${n > 1 ? "s" : ""} dans le tirage.`;
-  const c = { neu: 0, wiederholen: 0, gelernt: 0 };
+  const c = { neu: 0, wiederholen: 0, encours: 0, gelernt: 0 };
   selectedBase.words.forEach((w) => c[statusOf(sticksOf(w))]++);
-  $("stats-info").textContent = `Compteurs — neu : ${c.neu} · wiederholen : ${c.wiederholen} · gelernt : ${c.gelernt}`;
+  $("stats-info").textContent = `Compteurs — neu : ${c.neu} · wiederholen : ${c.wiederholen} · en cours : ${c.encours} · gelernt : ${c.gelernt}`;
 }
 
 function resetStats() {
@@ -449,9 +482,39 @@ function stopTest() {
 }
 
 function showScreen(name) {
-  ["screen-start", "screen-quiz", "screen-result"].forEach((id) => {
+  ["screen-start", "screen-quiz", "screen-result", "screen-lists"].forEach((id) => {
     $(id).classList.toggle("hidden", id !== name);
   });
+}
+
+function findWord(de) {
+  for (const b of BASES) {
+    const w = b.words.find((x) => x.de === de);
+    if (w) return w;
+  }
+  return null;
+}
+
+function goLists() {
+  showScreen("screen-lists");
+  const favList = $("fav-list");
+  const questList = $("quest-list");
+  favList.innerHTML = "";
+  questList.innerHTML = "";
+  let nf = 0, nq = 0;
+  for (const de of Object.keys(marks)) {
+    const w = findWord(de);
+    const line = `${de}${w ? " — " + w.fr : ""}${w ? ` · ${sticksOf(w)} ✓` : ""}`;
+    for (const kind of ["fav", "quest"]) {
+      if (!isMarked(de, kind)) continue;
+      const li = document.createElement("li");
+      li.textContent = line;
+      (kind === "fav" ? favList : questList).appendChild(li);
+      kind === "fav" ? nf++ : nq++;
+    }
+  }
+  $("fav-title").textContent = `⭐ Favoris (${nf})`;
+  $("quest-title").textContent = `❓ Interrogations (${nq})`;
 }
 
 function showQuestion() {
@@ -460,6 +523,8 @@ function showQuestion() {
   $("progress").textContent = `Question ${currentIndex + 1} / ${quiz.length}`;
   $("score-live").textContent = `Score : ${score}`;
   $("question-word").textContent = questionText(item.word);
+  $("mark-fav").checked = isMarked(item.word.de, "fav");
+  $("mark-quest").checked = isMarked(item.word.de, "quest");
   $("feedback").textContent = "";
   $("feedback").className = "";
   $("example").classList.add("hidden");

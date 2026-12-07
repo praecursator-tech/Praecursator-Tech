@@ -52,8 +52,9 @@
       <label for="status-select">Type de mots :</label>
       <select id="status-select">
         <option value="all">Tous les mots</option>
-        <option value="neu">neu (0–2 ✓)</option>
-        <option value="wiederholen">wiederholen (3–4 ✓)</option>
+        <option value="neu">neu (0–1 ✓)</option>
+        <option value="wiederholen">wiederholen (2–3 ✓)</option>
+        <option value="encours">en cours (4 ✓)</option>
         <option value="gelernt">gelernt (5+ ✓)</option>
       </select>
 
@@ -61,6 +62,7 @@
       <p id="stats-info"></p>
       <button id="btn-start" class="primary">Commencer le test</button>
       <button id="btn-reset">↺ Remettre les compteurs à 0</button>
+      <button id="btn-lists">⭐❓ Mes listes (favoris / interrogations)</button>
       <label for="token-input">Token GitHub (sauvegarde en ligne) :</label>
       <input id="token-input" type="password" placeholder="ghp_…">
       <button id="btn-save-token">Enregistrer le token</button>
@@ -81,6 +83,10 @@
       <p id="example" class="hidden"></p>
       <button id="btn-next" class="hidden">Question suivante →</button>
       <button id="btn-stop">⏹ Arrêter le test</button>
+      <div id="marks-row">
+        <label><input type="checkbox" id="mark-fav"> ⭐ Favori</label>
+        <label><input type="checkbox" id="mark-quest"> ❓ Interrogation</label>
+      </div>
     </section>
 
     <section id="screen-result" class="screen hidden">
@@ -92,6 +98,15 @@
       <ul id="review-list"></ul>
       <button id="btn-restart" class="primary">Recommencer</button>
       <button id="btn-menu">← Retour au menu</button>
+    </section>
+
+    <section id="screen-lists" class="screen hidden">
+      <h1>Mes listes</h1>
+      <h3 id="fav-title">⭐ Favoris (0)</h3>
+      <ul id="fav-list"></ul>
+      <h3 id="quest-title">❓ Interrogations (0)</h3>
+      <ul id="quest-list"></ul>
+      <button id="btn-lists-back" class="primary">← Retour au menu</button>
     </section>
 
   </main>

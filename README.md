@@ -20,8 +20,9 @@ Application web statique (aucun build, aucune dépendance) : quiz de vocabulaire
 
 - 10 mots par test (ou longueur au choix, ou illimité), 4 à 10 réponses par question (au choix, 4 par défaut), sens DE→FR ou FR→DE.
 - Distracteurs de même famille grammaticale, faux amis privilégiés.
-- Bâtons : 0–2 ✓ = `neu` · 3–4 ✓ = `wiederholen` · 5+ ✓ = `gelernt` · filtre par statut possible.
+- Bâtons : 0–1 ✓ = `neu` · 2–3 ✓ = `wiederholen` · 4 ✓ = `en cours` · 5+ ✓ = `gelernt` · filtre par statut possible.
 - Bâtons stockés par base d'origine ; fusion locale/nuage = maximum des deux compteurs.
+- Favoris & interrogations : 2 cases (⭐ / ❓) en bas de la page quiz, cochables au vol ; listes consultables depuis le menu (« Mes listes »), sauvegardées en local (`vokabel_marks_v1`).
 - Filtre « Préfixe/suffixe » : familles morphologiques calculées au chargement (`-ung`, `-heit`, `-ieren`, préfixes verbaux `ver-`, `ab-`, `an-`…), visibles dès 2 mots dans le pool.
 
 ## Taxonomie Thema (11 thèmes + 1)
@@ -62,9 +63,8 @@ Notes d'implémentation : l'id `schule` fusionne dans `arbeit` (catégorie uniqu
 
 1. **23 % de `funk`** : trop de mots génériques (verbes courants, adjectifs de base) sans thème. Faut-il réaffecter au cas par cas, créer une catégorie « Verbes & adjectifs courants », ou laisser tel quel ? *(ouvert — relecture utilisateur en attente)*
 2. **Arbitrages tranchés sans validation** : `die Bank` → Einkaufen, `das Bild` → Kommunikation & Medien, `wandern`/`Wanderung` → Unterwegs. À réviser si contestés. *(ouvert)*
-3. **Seuils 3/5 bâtons** : arbitraires. Faut-il des paliers par niveau (A1 plus rapide que B1) ? *(ouvert)*
-4. **Vérification linguistique** : B1 vérifiée ; A2 partiellement (PONS) ; articles et familles grammaticales à recontrôler sur A1/A2 après les rajouts de fichiers. *(en cours)*
-5. **Double-sens** (`die Bank` banc/banque…) : premier sens retenu, gestion multi-sens reportée. *(reporté, assumé)*
+3. **Vérification linguistique** : B1 vérifiée ; A2 partiellement (PONS) ; articles et familles grammaticales à recontrôler sur A1/A2 après les rajouts de fichiers. *(en cours)*
+4. **Double-sens** (`die Bank` banc/banque…) : premier sens retenu, gestion multi-sens reportée. *(reporté, assumé)*
 
 ## Pièges & leçons (journal d'erreurs curaté)
 
@@ -80,6 +80,7 @@ Notes d'implémentation : l'id `schule` fusionne dans `arbeit` (catégorie uniqu
 
 | Date (UTC) | PR | Contenu |
 |---|---|---|
+| 2026-12-03 | #17 | Paliers à 4 niveaux (neu/wiederholen/en cours/gelernt) + favoris & interrogations (2 cases, listes consultables) |
 | 2026-12-03 | #15 | Nombre de réponses réglable par question (4 à 10, 4 par défaut) |
 | 2026-12-03 | #14 | Filtre « Préfixe/suffixe » : `cat` recalculé en familles morphologiques, anciennes catégories retirées |
 | 2026-12-03 | #13 | Formes féminines corrigées : die Friseurin, die Schülerin, die Sekretärin (données + exemples + thema) |
