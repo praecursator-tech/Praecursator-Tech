@@ -22,7 +22,9 @@ Application web statique (aucun build, aucune dépendance) : quiz de vocabulaire
 - Distracteurs de même famille grammaticale, faux amis privilégiés.
 - Bâtons : 0–1 ✓ = `neu` · 2–3 ✓ = `wiederholen` · 4 ✓ = `en cours` · 5+ ✓ = `gelernt` · filtre par statut possible.
 - Bâtons stockés par base d'origine ; fusion locale/nuage = maximum des deux compteurs.
-- Favoris & interrogations : 2 cases (⭐ / ❓) en bas de la page quiz, cochables au vol ; listes consultables depuis le menu (« Mes listes »), sauvegardées en local (`vokabel_marks_v1`).
+- Bouton « 🤷 Ignorer » : révèle la réponse quand on ne connaît pas le mot ; pas de ✓, le mot part dans « à revoir » et les ignorées sont comptées à part dans le résultat.
+- Marques en bas de la page quiz : 3 cases (⭐ favori / ❓ interrogation / ✅ acquis, cochable seulement quand le mot est `gelernt`) ; listes consultables depuis le menu (« Mes listes »), sauvegardées en local (`vokabel_marks_v1`).
+- Isolement des acquis : le filtre « gelernt » exclut les mots ✅ acquis (option « ✅ acquis » pour les revoir) ; la case « Exclure aussi les acquis » les retire en plus des tirages « tous » / illimité.
 - Filtre « Préfixe/suffixe » : familles morphologiques calculées au chargement (`-ung`, `-heit`, `-ieren`, préfixes verbaux `ver-`, `ab-`, `an-`…), visibles dès 2 mots dans le pool.
 
 ## Taxonomie Thema (11 thèmes + 1)
@@ -80,6 +82,7 @@ Notes d'implémentation : l'id `schule` fusionne dans `arbeit` (catégorie uniqu
 
 | Date (UTC) | PR | Contenu |
 |---|---|---|
+| 2026-12-03 | #18 | Bouton « Ignorer » + mots ✅ acquis (case au statut gelernt, isolement du filtre gelernt, 3ᵉ liste) + fix affichage (carte centrée qui rognait les 10 réponses) + cache-busting |
 | 2026-12-03 | #17 | Paliers à 4 niveaux (neu/wiederholen/en cours/gelernt) + favoris & interrogations (2 cases, listes consultables) |
 | 2026-12-03 | #15 | Nombre de réponses réglable par question (4 à 10, 4 par défaut) |
 | 2026-12-03 | #14 | Filtre « Préfixe/suffixe » : `cat` recalculé en familles morphologiques, anciennes catégories retirées |

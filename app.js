@@ -79,6 +79,7 @@ let currentIndex = 0;
 let score = 0;
 let sticksGained = 0;
 let mistakes = [];
+let ignored = 0;
 let locked = false;
 let quizStopped = false;
 
@@ -222,6 +223,11 @@ function initBaseSelect() {
   $("mark-quest").addEventListener("change", () => {
     toggleMark(quiz[currentIndex].word.de, "quest", $("mark-quest").checked);
   });
+  $("mark-acquis").addEventListener("change", () => {
+    toggleMark(quiz[currentIndex].word.de, "acquis", $("mark-acquis").checked);
+  });
+  $("btn-ignore").addEventListener("click", ignoreQuestion);
+  $("excl-acquis").addEventListener("change", refreshPoolInfo);
   initCloudUi();
   selectedBase = select.value === "all" ? ALL_BASE : BASES.find((b) => b.id === select.value);
   refreshFilters();
@@ -389,25 +395,37 @@ function refreshThemaSelect() {
   populateSelect($("thema-select"), [["all", "Tous les thèmes"]].concat(entries));
 }
 
+function matchStatus(w) {
+  const st = $("status-select").value;
+  const acq = isMarked(w.de, "acquis");
+  if (st === "acquis") return acq;
+  if (st === "gelernt") return statusOf(sticksOf(w)) === "gelernt" && !acq;
+  if (st === "all") return !(acq && $("excl-acquis").checked);
+  return statusOf(sticksOf(w)) === st;
+}
+
 function currentPool() {
   const fam = $("fam-select").value;
   const cat = $("cat-select").value;
   const thema = $("thema-select").value;
-  const st = $("status-select").value;
   return selectedBase.words.filter((w) =>
     (fam === "all" || w.fam === fam) &&
     (cat === "all" || w.cat === cat) &&
     (thema === "all" || w.thema === thema) &&
-    (st === "all" || statusOf(sticksOf(w)) === st)
+    matchStatus(w)
   );
 }
 
 function refreshPoolInfo() {
   const n = currentPool().length;
   $("pool-info").textContent = `${n} mot${n > 1 ? "s" : ""} dans le tirage.`;
-  const c = { neu: 0, wiederholen: 0, encours: 0, gelernt: 0 };
-  selectedBase.words.forEach((w) => c[statusOf(sticksOf(w))]++);
-  $("stats-info").textContent = `Compteurs — neu : ${c.neu} · wiederholen : ${c.wiederholen} · en cours : ${c.encours} · gelernt : ${c.gelernt}`;
+  const c = { neu: 0, wiederholen: 0, encours: 0, gelernt: 0, acquis: 0 };
+  selectedBase.words.forEach((w) => {
+    const s = statusOf(sticksOf(w));
+    if (s === "gelernt" && isMarked(w.de, "acquis")) c.acquis++;
+    else c[s]++;
+  });
+  $("stats-info").textContent = `Compteurs — neu : ${c.neu} · wiederholen : ${c.wiederholen} · en cours : ${c.encours} · gelernt (hors acquis) : ${c.gelernt} · acquis : ${c.acquis}`;
 }
 
 function resetStats() {
@@ -471,6 +489,7 @@ function startTest() {
   sticksGained = 0;
   mistakes = [];
   quizStopped = false;
+  ignored = 0;
   showScreen("screen-quiz");
   showQuestion();
 }
@@ -497,24 +516,23 @@ function findWord(de) {
 
 function goLists() {
   showScreen("screen-lists");
-  const favList = $("fav-list");
-  const questList = $("quest-list");
-  favList.innerHTML = "";
-  questList.innerHTML = "";
-  let nf = 0, nq = 0;
+  const lists = { fav: $("fav-list"), quest: $("quest-list"), acquis: $("acq-list") };
+  for (const k of Object.keys(lists)) lists[k].innerHTML = "";
+  const counts = { fav: 0, quest: 0, acquis: 0 };
   for (const de of Object.keys(marks)) {
     const w = findWord(de);
     const line = `${de}${w ? " — " + w.fr : ""}${w ? ` · ${sticksOf(w)} ✓` : ""}`;
-    for (const kind of ["fav", "quest"]) {
+    for (const kind of ["fav", "quest", "acquis"]) {
       if (!isMarked(de, kind)) continue;
       const li = document.createElement("li");
       li.textContent = line;
-      (kind === "fav" ? favList : questList).appendChild(li);
-      kind === "fav" ? nf++ : nq++;
+      lists[kind].appendChild(li);
+      counts[kind]++;
     }
   }
-  $("fav-title").textContent = `⭐ Favoris (${nf})`;
-  $("quest-title").textContent = `❓ Interrogations (${nq})`;
+  $("fav-title").textContent = `⭐ Favoris (${counts.fav})`;
+  $("quest-title").textContent = `❓ Interrogations (${counts.quest})`;
+  $("acq-title").textContent = `✅ Acquis (${counts.acquis})`;
 }
 
 function showQuestion() {
@@ -529,6 +547,9 @@ function showQuestion() {
   $("feedback").className = "";
   $("example").classList.add("hidden");
   $("btn-next").classList.add("hidden");
+  $("btn-ignore").classList.remove("hidden");
+  $("mark-acquis").checked = isMarked(item.word.de, "acquis");
+  $("mark-acquis").disabled = statusOf(sticksOf(item.word)) !== "gelernt";
 
   const container = $("answers");
   container.innerHTML = "";
@@ -569,6 +590,7 @@ function answer(btn, option) {
     $("feedback").className = "bad";
   }
 
+  $("btn-ignore").classList.add("hidden");
   $("score-live").textContent = `Score : ${score}`;
   showExample(item.word);
 
@@ -592,6 +614,30 @@ function showExample(word) {
   }
   el2.textContent = `Beispiel : « ${b.bs} » — ${b.fr}`;
   el2.classList.remove("hidden");
+}
+
+function ignoreQuestion() {
+  if (locked) return;
+  locked = true;
+  ignored++;
+  const item = quiz[currentIndex];
+  const buttons = Array.from($("answers").children);
+  buttons.forEach((b) => (b.disabled = true));
+  mistakes.push(item.word);
+  const rightBtn = buttons.find((b) => b.dataset.val === optionLabel(item.word));
+  rightBtn.classList.add("correct");
+  $("feedback").textContent = `Ignoré — la réponse était « ${optionLabel(item.word)} ».`;
+  $("feedback").className = "bad";
+  $("btn-ignore").classList.add("hidden");
+  $("score-live").textContent = `Score : ${score}`;
+  showExample(item.word);
+  if (currentIndex < quiz.length - 1) {
+    $("btn-next").textContent = "Question suivante →";
+    $("btn-next").classList.remove("hidden");
+  } else {
+    $("btn-next").textContent = "Voir le résultat →";
+    $("btn-next").classList.remove("hidden");
+  }
 }
 
 function goMenu() {

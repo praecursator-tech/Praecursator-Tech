@@ -6,8 +6,6 @@ body {
   color: #222;
   min-height: 100vh;
   display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 1rem;
 }
 
@@ -15,6 +13,7 @@ body {
   background: #fff;
   width: 100%;
   max-width: 480px;
+  margin: auto;
   border-radius: 12px;
   box-shadow: 0 2px 12px rgba(0,0,0,0.1);
   padding: 2rem;
@@ -93,9 +92,18 @@ button:disabled { cursor: default; }
 
 #marks-row {
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
   margin-top: 0.75rem;
   font-size: 0.95rem;
+}
+
+.check-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  text-align: left;
 }
 
 .hidden { display: none; }
