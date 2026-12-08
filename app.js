@@ -421,9 +421,8 @@ function refreshPoolInfo() {
   $("pool-info").textContent = `${n} mot${n > 1 ? "s" : ""} dans le tirage.`;
   const c = { neu: 0, wiederholen: 0, encours: 0, gelernt: 0, acquis: 0 };
   selectedBase.words.forEach((w) => {
-    const s = statusOf(sticksOf(w));
-    if (s === "gelernt" && isMarked(w.de, "acquis")) c.acquis++;
-    else c[s]++;
+    if (isMarked(w.de, "acquis")) c.acquis++;
+    else c[statusOf(sticksOf(w))]++;
   });
   $("stats-info").textContent = `Compteurs — neu : ${c.neu} · wiederholen : ${c.wiederholen} · en cours : ${c.encours} · gelernt (hors acquis) : ${c.gelernt} · acquis : ${c.acquis}`;
 }
@@ -549,7 +548,6 @@ function showQuestion() {
   $("btn-next").classList.add("hidden");
   $("btn-ignore").classList.remove("hidden");
   $("mark-acquis").checked = isMarked(item.word.de, "acquis");
-  $("mark-acquis").disabled = statusOf(sticksOf(item.word)) !== "gelernt";
 
   const container = $("answers");
   container.innerHTML = "";
@@ -612,7 +610,7 @@ function showExample(word) {
     el2.classList.add("hidden");
     return;
   }
-  el2.textContent = `Beispiel : « ${b.bs} » — ${b.fr}`;
+  el2.textContent = `Beispiel : « ${b.bs} »`;
   el2.classList.remove("hidden");
 }
 
