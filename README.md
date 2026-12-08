@@ -83,6 +83,7 @@ Notes d'implémentation : l'id `schule` fusionne dans `arbeit` (catégorie uniqu
 
 | Date (UTC) | PR | Contenu |
 |---|---|---|
+| 2026-12-03 | #20 | Bouton « Ignorer » replacé tout en bas de la page quiz (sous « Arrêter le test ») |
 | 2026-12-03 | #19 | Exemple + bouton « suivant » sous le mot (au-dessus des réponses) ; case ✅ acquis étendue à tous les mots ; exemple en allemand uniquement (#16 intégré et fermé) |
 | 2026-12-03 | #18 | Bouton « Ignorer » + mots ✅ acquis (case au statut gelernt, isolement du filtre gelernt, 3ᵉ liste) + fix affichage (carte centrée qui rognait les 10 réponses) + cache-busting |
 | 2026-12-03 | #17 | Paliers à 4 niveaux (neu/wiederholen/en cours/gelernt) + favoris & interrogations (2 cases, listes consultables) |
